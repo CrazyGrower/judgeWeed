@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>judgeWeed — tour 2 · neuf écrans d'accueil</title>
+<title>judgeWeed — tour 2 · sélection numérotée</title>
 <style>
 /* ================= Page de présentation ================= */
 *{box-sizing:border-box; margin:0; padding:0;}
@@ -249,9 +249,9 @@ body.zoomed .veil{display:block;} body.zoomed{overflow:hidden;}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sprite"></svg>
 <header class="intro">
-  <h1>judgeWeed — deuxième tour : neuf écrans d'accueil</h1>
+  <h1>judgeWeed — deuxième tour : la sélection</h1>
   <p>Même contenu partout (une session en cours, deux dégustations passées, les deux boutons) ; seule l'apparence change.
-    Esprit Vivino · Leafly · Bearable, minimaliste, avec la plante en rappel discret. Toucher un téléphone l'agrandit, le toucher à nouveau le referme.</p>
+    Esprit Vivino · Leafly · Bearable, minimaliste, avec la plante en rappel discret. Toucher un téléphone l'agrandit, le toucher à nouveau le referme.<br><b>Chaque partie porte un numéro</b> (ex. 4.3) : il suffit de citer les numéros des morceaux à garder ou à combiner. <label style="white-space:nowrap"><input type="checkbox" id="tg" checked> afficher les numéros</label></p>
 </header>
 <main class="grid" id="grid"></main>
 <div class="veil" id="veil"></div>
@@ -425,9 +425,37 @@ html:()=>`<div class="bg"><div class="blk">${use('leaf','lf')}</div></div>${sbar
 </div><div class="acts"><button class="btn s" aria-label="À l'aveugle (A/B)">${ico('i-blind')}</button><button class="btn p">${ico('i-plus')} Nouvelle dégustation</button></div>`});
 
 /* ================= Rendu de la grille ================= */
-document.getElementById('grid').innerHTML = D.map((d,i)=>`<section>
+const KEEP = [1,4,5,9];
+document.getElementById('grid').innerHTML = D.map((d,i)=>({d,i})).filter(o=>KEEP.includes(o.i+1)).map(({d,i})=>`<section>
   <div class="cap"><b><i>${String(i+1).padStart(2,'0')}</i>${d.n}</b><span>${d.l}</span></div>
   <div class="slot"><div class="frame" tabindex="0" role="button" aria-label="Agrandir ${d.n}"><div class="screen d${i+1}">${d.html()}</div></div></div></section>`).join('');
+
+/* ================= Numérotation des parties ================= */
+const PART_CSS = `.pbadge{position:absolute; z-index:50; top:-9px; left:-10px; min-width:30px; height:22px; padding:0 6px; border-radius:11px;
+  background:#e0245e; color:#fff; font:700 12px/22px -apple-system,system-ui,sans-serif; text-align:center; pointer-events:none;
+  box-shadow:0 1px 3px rgba(0,0,0,.35); letter-spacing:0}
+.pout{outline:1.5px dashed rgba(224,36,94,.75); outline-offset:-1px}
+.pbadge.bgb{top:auto; bottom:118px; left:auto; right:10px}
+.pbadge.edge{left:12px; top:6px} .pbadge.side{left:auto; right:2px; top:50%; transform:translateY(-50%)}
+body.nonum .pbadge{display:none} body.nonum .pout{outline:none}`;
+document.head.insertAdjacentHTML('beforeend', `<style>${PART_CSS}</style>`);
+document.querySelectorAll('.screen').forEach(sc=>{
+  const n = sc.className.match(/d(\d+)/)[1];
+  const parts = [];
+  const bg = sc.querySelector(':scope > .bg'); if(bg) parts.push([bg,'bg']);
+  const scroll = sc.querySelector(':scope > .scroll');
+  if(scroll) [...scroll.children].forEach(c=>parts.push([c,'']));
+  const acts = sc.querySelector(':scope > .acts'); if(acts) parts.push([acts,'']);
+  parts.forEach(([el,kind],k)=>{
+    const b = document.createElement('span'); b.className='pbadge'+(kind==='bg'?' bgb':''); b.textContent = n+'.'+(k+1)+(kind==='bg'?' fond':'');
+    if(kind==='bg'){ sc.appendChild(b); return; }
+    if(getComputedStyle(el).position==='static') el.style.position='relative';
+    const r = el.getBoundingClientRect(), R = sc.getBoundingClientRect();
+    if(r.height < 44) b.classList.add('side'); else if(r.left - R.left < 14) b.classList.add('edge');
+    el.classList.add('pout'); el.appendChild(b);
+  });
+});
+document.getElementById('tg').addEventListener('change', e=>document.body.classList.toggle('nonum', !e.target.checked));
 
 /* ================= Agrandir / refermer ================= */
 let opened = null;
