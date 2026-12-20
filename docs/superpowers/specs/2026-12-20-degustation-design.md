@@ -34,6 +34,8 @@ recultiver, et s'il distingue deux variétés à l'aveugle. Un seul dégustateur
 ### Lien avec Isley
 - **Lecture** (clé `read`) : `/plants` (plants récoltés : statuts Drying, Curing, Success), `/strains`,
   `/plants/{id}/status-history` (date de récolte → durée d'affinage). Isley reste la source des récoltes.
+- **Photos** : `GET /plants/{id}/images` (plus récente d'abord ; fichiers sous `/uploads` servis sans clé)
+  → la dernière photo du plant illustre la récolte (session en cours, cartes). Sans photo : dessin de tête en repli.
 - **Écriture** (clé `write`) : à la validation du verdict d'une dégustation normale, `POST
   /plants/{id}/smoke-reports` : note = verdict ; méthode ; critères existants = curseurs du **pic**
   (tête ↔ corps → « Énergie ↔ corps », clarté ↔ brouillard → « Clarté », puissance → « Puissance »,
