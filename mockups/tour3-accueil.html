@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>judgeWeed — tour 3 · l'accueil assemblé</title>
+<style>
+/* ================= Page de présentation ================= */
+*{box-sizing:border-box; margin:0; padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{background:#ecebe7; color:#1f2321; font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif; line-height:1.45; padding:32px 24px 60px;}
+.stage{display:flex; gap:56px; justify-content:center; align-items:flex-start;}
+.phone{flex:none; width:410px; height:864px; border-radius:58px; background:#16181a; padding:10px;
+  box-shadow:0 1px 0 #3a3d40 inset, 0 30px 60px -24px rgba(0,0,0,.4);}
+.legend{width:400px; padding-top:18px;}
+.legend h1{font-size:26px; font-weight:650; letter-spacing:-.01em; line-height:1.2;}
+.legend .lead{font-size:15px; color:#55605a; margin-top:8px;}
+.legend ol{list-style:none; margin-top:22px; display:flex; flex-direction:column; gap:14px;}
+.legend li{display:flex; gap:12px; font-size:15px; color:#3b4540;}
+.legend li b{color:#1f2321; font-weight:650;}
+.legend li .num{flex:none; width:26px; height:22px; border-radius:11px; background:#e0245e; color:#fff; font:700 12px/22px -apple-system,system-ui,sans-serif; text-align:center; margin-top:1px;}
+.legend .src{color:#7a847e; font-weight:600; white-space:nowrap;}
+.legend .pal{display:flex; gap:8px; flex-wrap:wrap; margin-top:22px;}
+.legend .pal span{display:flex; align-items:center; gap:6px; font-size:13px; color:#55605a;}
+.legend .pal i{width:18px; height:18px; border-radius:6px; border:1px solid rgba(0,0,0,.1);}
+.legend .opt{margin-top:22px; font-size:15px; display:flex; align-items:center; gap:8px; min-height:44px;}
+.legend .opt input{width:20px; height:20px;}
+.legend .hint{font-size:14px; color:#7a847e;}
+
+/* ================= L'écran : une seule direction ================= */
+.screen{
+  --paper:#f8f9f6;   /* blanc vert-de-gris (1) */
+  --ink:#1e2b23; --muted:#56655b; --line:#dfe5de;
+  --sapin:#2d5a43;   /* vert sapin (1) */
+  --mint:#cfe8d7;    /* aplat menthe (9) */
+  --amber:#e0a100;   /* étoiles (5) */
+  position:relative; width:390px; height:844px; border-radius:48px; overflow:hidden; display:flex; flex-direction:column; isolation:isolate;
+  background:var(--paper); color:var(--ink); font-family:"Avenir Next",-apple-system,"Segoe UI",Roboto,sans-serif;}
+.screen button{font:inherit; color:inherit; background:none; border:0; text-align:left; cursor:pointer;}
+.sb{position:absolute; left:0; right:0; top:0; height:46px; z-index:3; display:flex; align-items:center; justify-content:space-between; padding:6px 32px 0 36px; font-size:15px; font-weight:600; pointer-events:none;}
+.sb svg{display:block}
+.scroll{flex:1; overflow-y:auto; position:relative; z-index:1; padding-top:46px; padding-bottom:8px; scrollbar-width:none;}
+.scroll::-webkit-scrollbar{display:none}
+.tnum{font-variant-numeric:tabular-nums;}
+.stars{position:relative; display:inline-flex; vertical-align:middle; line-height:0;}
+.stars svg{flex:none; display:block; margin-right:2px;}
+.st-off{display:flex; fill:var(--off);} .st-on{position:absolute; left:0; top:0; display:flex; overflow:hidden; fill:var(--on);}
+
+/* 1 · fond : aplat menthe + feuille blanche (9), nervures d'herbier (1) dessinées dedans */
+.blk{position:absolute; left:0; right:0; top:0; height:300px; background:var(--mint); border-radius:0 0 36px 36px; overflow:hidden; z-index:0;}
+.blk .lf{position:absolute; right:-84px; top:34px; width:340px; height:340px; transform:rotate(-12deg);}
+.blk .lf.fill{color:#fff; opacity:.5;}
+.blk .lf.ln{color:var(--sapin); opacity:.32;}
+
+/* 2 · en-tête (1.2) */
+.hd{position:relative; z-index:1; padding:14px 24px 22px;}
+.hd .brand{font-size:15px; font-weight:600; letter-spacing:.04em; color:var(--sapin);}
+.hd h1{font-size:32px; font-weight:600; margin-top:18px; letter-spacing:-.01em; line-height:1.2;}
+.hd .date{font-size:15px; color:#46594e;}
+
+/* 3 · session en cours (1.3 + vignette 5.2), quasi bord à bord */
+.live{position:relative; z-index:1; display:block; width:calc(100% - 20px); margin:0 10px; background:#fff; border-radius:22px; padding:16px 18px 16px 16px;
+  box-shadow:0 10px 28px -16px rgba(30,60,42,.35), 0 0 0 1px rgba(45,90,67,.06);}
+.live .top{display:flex; gap:14px; align-items:center;}
+.live .th{width:76px; height:76px; border-radius:14px; overflow:hidden; flex:none; background:#22301f;}
+.live .th canvas{display:block; width:76px; height:76px;}
+.k{font-size:13px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--sapin);}
+.live .n{font-size:19px; font-weight:600; line-height:1.25; margin-top:2px;}
+.live .m{font-size:15px; color:var(--muted); margin-top:2px;}
+.live .bot{display:flex; align-items:center; gap:14px; margin-top:12px;}
+.live .bar{flex:1; height:4px; background:#e7ece6; border-radius:4px; overflow:hidden;} .live .bar i{display:block; height:100%; background:var(--sapin); border-radius:4px;}
+.live .t{font-size:32px; font-weight:500; color:var(--sapin); line-height:1;}
+
+/* 4 · intertitre (1.4) */
+h2.k{position:relative; margin:26px 24px 12px;}
+
+/* 5 · cartes vitrine (5.4) avec photo */
+.carw{position:relative;}
+.car{display:flex; gap:12px; overflow-x:auto; padding:0 16px 6px; scroll-snap-type:x mandatory; scroll-padding:0 16px; scrollbar-width:none;}
+.car::-webkit-scrollbar{display:none}
+.tile{flex:none; width:252px; border-radius:20px; border:1px solid var(--line); background:#fff; overflow:hidden; display:block; scroll-snap-align:start;}
+.tile .img{height:214px; position:relative; background:#1a2419;}
+.tile .img canvas{display:block; width:100%; height:100%;}
+.tile .img.draw{background:#eef1ea; display:flex; align-items:center; justify-content:center;}
+.tile .is{position:absolute; left:10px; top:10px; font-size:13px; font-weight:600; background:#fff; padding:4px 10px; border-radius:20px; color:var(--sapin);}
+.tile .is.wait{color:#8a5a12;}
+.tile .src{position:absolute; right:9px; bottom:9px; display:flex; align-items:center; gap:5px; font-size:12px; font-weight:500; letter-spacing:.02em;
+  color:rgba(255,255,255,.9); background:rgba(10,16,12,.38); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); padding:3px 8px; border-radius:10px;}
+.tile .src svg{width:13px; height:13px;}
+.tile .img.draw .src{color:#56655b; background:rgba(255,255,255,.8);}
+.tile .b{padding:12px 15px 15px;}
+.tile .r{display:flex; align-items:center; gap:9px;} .tile .r b{font-size:28px; font-weight:700; line-height:1;}
+.tile .n{font-size:17px; font-weight:600; margin-top:8px; line-height:1.25;}
+.tile .m{font-size:15px; color:var(--muted);}
+
+/* 6 · boutons (9.7) */
+.acts{flex:none; position:relative; z-index:2; display:flex; gap:10px; padding:12px 16px 30px; background:var(--paper); box-shadow:0 -14px 18px -6px var(--paper);}
+.btn{min-height:56px; display:flex; align-items:center; justify-content:center; gap:10px; font-weight:600; font-size:17px; text-align:center!important; border-radius:18px;}
+.btn svg{width:21px; height:21px; flex:none}
+.btn.p{flex:1; background:var(--sapin); color:#fff;}
+.btn.s{width:64px; flex:none; background:var(--mint); color:var(--sapin);}
+
+/* ================= Pastilles numérotées ================= */
+.pbadge{position:absolute; z-index:50; top:-9px; left:-8px; min-width:30px; height:22px; padding:0 7px; border-radius:11px;
+  background:#e0245e; color:#fff; font:700 12px/22px -apple-system,system-ui,sans-serif; text-align:center; letter-spacing:0;
+  box-shadow:0 1px 3px rgba(0,0,0,.35); cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;}
+.pbadge:active{cursor:grabbing}
+.pout{outline:1.5px dashed rgba(224,36,94,.7); outline-offset:-1px}
+.pbadge.in{left:12px; top:8px}
+.pbadge.bgb{top:128px; left:auto; right:18px}
+.pbadge.tr{left:auto; right:22px; top:14px}
+.pbadge.car{left:auto; right:44px; top:-10px}
+.pbadge.side{left:auto; right:0; top:50%; margin-top:-11px}
+body.nonum .pbadge{display:none} body.nonum .pout{outline:none}
+
+@media (max-width:920px){ .stage{flex-direction:column; align-items:center; gap:28px;} .legend{width:410px; max-width:100%; padding-top:0;} }
+/* ================= Sur téléphone : plein écran ================= */
+@media (max-width:520px){
+  body{padding:0;}
+  .stage{flex-direction:column; gap:0;}
+  .phone{width:100vw; height:100vh; height:100dvh; border-radius:0; padding:0; background:none; box-shadow:none;}
+  .screen{width:100%; height:100%; border-radius:0;}
+  .sb{display:none;}
+  .scroll{padding-top:env(safe-area-inset-top, 0px);}
+  .acts{padding-bottom:max(16px, env(safe-area-inset-bottom));}
+  .legend{width:auto; padding:28px 20px 48px;}
+  .pbadge.bgb{top:84px;}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sprite"></svg>
+
+<div class="stage">
+  <div class="phone" id="phone"><div class="screen" id="screen"></div></div>
+
+  <aside class="legend">
+    <h1>judgeWeed — l'accueil assemblé</h1>
+    <p class="lead">Une seule direction : blanc vert-de-gris et vert sapin de la Planche botanique, menthe de l'Aplat en haut, étoiles ambre de la Vitrine. Avenir Next partout.</p>
+    <ol>
+      <li><span class="num">1</span><span><b>Fond</b> <span class="src">← 9.1</span><br>L'aplat menthe et sa grande feuille blanche, sans la typo du 9.</span></li>
+      <li><span class="num">2</span><span><b>En-tête</b> <span class="src">← 1.2</span><br>judgeWeed, Bonsoir, la date. Une seule feuille : la feuille au trait du 1 est dessinée <i>dans</i> la feuille blanche du 9 (mêmes contours, nervures fines en vert sapin).</span></li>
+      <li><span class="num">3</span><span><b>Session en cours</b> <span class="src">← 1.3 + 5.2</span><br>Texte, minuteur et barre du 1.3, vignette carrée du 5.2 — ici la dernière photo du plant dans Isley. Quasi bord à bord (10 px de marge).</span></li>
+      <li><span class="num">4</span><span><b>Intertitre</b> <span class="src">← 1.4</span><br>Capitales espacées en vert sapin.</span></li>
+      <li><span class="num">5</span><span><b>Cartes vitrine</b> <span class="src">← 5.4</span><br>Défilement horizontal, photo Isley en haut. La 3ᵉ carte montre le repli quand le plant n'a pas de photo : le dessin de tête.</span></li>
+      <li><span class="num">6</span><span><b>Boutons</b> <span class="src">← 9.7</span><br>« Nouvelle dégustation » en grand ; l'aveugle réduit à une icône.</span></li>
+    </ol>
+    <div class="pal">
+      <span><i style="background:#f8f9f6"></i>fond</span><span><i style="background:#2d5a43"></i>sapin</span>
+      <span><i style="background:#cfe8d7"></i>menthe</span><span><i style="background:#e0a100"></i>ambre</span><span><i style="background:#1e2b23"></i>encre</span>
+    </div>
+    <label class="opt"><input type="checkbox" id="tg" checked> afficher les numéros</label>
+    <p class="hint">Les pastilles se déplacent au doigt ou à la souris si elles cachent quelque chose. Photos simulées (aucune ressource réseau).</p>
+  </aside>
+</div>
+
+<script>
+/* ================= Données fictives ================= */
+const PIC_AT = 45*60;                 // le pic se note 45 min après la bouche
+let elapsed = 41*60 + 20;             // session Livers Big Brussels
+const LIVE = {name:'Livers Big Brussels', method:'Joint', mouth:'20:32'};
+const PAST = [
+  {name:'MWHS #1', when:'lun. 28/12', note:4.0, isley:'ok', ar:['Crémeux','Agrumes','Gaz'],
+   photo:{seed:11, h:92, s:26, l:40, frost:1.7, pistils:38, pistilHue:30, purple:.05, bg:['#232b25','#0e120f'], bokeh:[95,40]}},
+  {name:'Old School Mango Haze #2', when:'lun. 14/12', note:3.5, isley:'wait', ar:['Mangue','Encens','Terreux'],
+   photo:{seed:27, h:76, s:44, l:42, frost:.9, pistils:95, pistilHue:24, purple:0, bg:['#2e2a1d','#110f0a'], bokeh:[45,55]}},
+  {name:'Purple Punch #1', when:'dim. 29/11', note:3.0, isley:'ok', ar:['Raisin','Sucré','Poivre'], photo:null}
+];
+const LIVE_PHOTO = {seed:5, h:100, s:34, l:31, frost:1.4, pistils:46, pistilHue:20, purple:0, bg:['#1c261d','#0b100c'], bokeh:[110,35], thumb:true};
+const fmt = n => n.toFixed(1).replace('.', ',');
+const mmss = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const left = () => elapsed >= PIC_AT ? 'pic à noter maintenant' : 'pic dans '+Math.ceil((PIC_AT-elapsed)/60)+' min';
+
+/* ================= Dessins vectoriels (repris du tour 2) ================= */
+function leafPaths(){
+  const ang=[-82,-56,-29,0,29,56,82], len=[36,56,74,88,74,56,36];
+  return ang.map((a,i)=>{const L=len[i], w=L*.17;
+    return `<path transform="rotate(${a})" d="M0 0 C ${w} ${-L*.28}, ${w*.95} ${-L*.7}, 0 ${-L} C ${-w*.95} ${-L*.7}, ${-w} ${-L*.28}, 0 0Z"/>`;}).join('');
+}
+const LP = leafPaths();
+document.getElementById('sprite').innerHTML = `
+ <symbol id="leaf" viewBox="-100 -100 200 200"><g transform="translate(0,18)" fill="currentColor">${LP}<rect x="-1.6" y="0" width="3.2" height="46" rx="1.6"/></g></symbol>
+ <symbol id="leafline" viewBox="-100 -100 200 200"><g transform="translate(0,18)" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke">
+   ${LP.replaceAll('<path','<path vector-effect="non-scaling-stroke"')}
+   ${[-82,-56,-29,0,29,56,82].map((a,i)=>`<line vector-effect="non-scaling-stroke" transform="rotate(${a})" x1="0" y1="0" x2="0" y2="${-[36,56,74,88,74,56,36][i]*.82}" stroke-width=".7"/>`).join('')}
+   <path vector-effect="non-scaling-stroke" d="M0 0 C 2 20, -4 40, 4 80"/></g></symbol>
+ <symbol id="bud" viewBox="0 0 100 140">
+   <path d="M50 118 L50 138" stroke="var(--b3,#5b7a3a)" stroke-width="4" stroke-linecap="round"/>
+   <path d="M47 112 C 30 112, 14 104, 6 92 C 22 92, 36 98, 47 108Z" fill="var(--b2,#4f7a3a)"/>
+   <path d="M53 112 C 70 112, 86 104, 94 92 C 78 92, 64 98, 53 108Z" fill="var(--b2,#4f7a3a)"/>
+   <g fill="var(--b1,#86ad5a)">
+     <ellipse cx="50" cy="26" rx="12" ry="18"/><ellipse cx="40" cy="46" rx="14" ry="18"/><ellipse cx="60" cy="46" rx="14" ry="18"/>
+     <ellipse cx="50" cy="58" rx="17" ry="20"/><ellipse cx="34" cy="74" rx="16" ry="18"/><ellipse cx="66" cy="74" rx="16" ry="18"/>
+     <ellipse cx="50" cy="88" rx="22" ry="22"/></g>
+   <g fill="var(--b2,#4f7a3a)" opacity=".55"><ellipse cx="44" cy="64" rx="6" ry="9"/><ellipse cx="58" cy="82" rx="7" ry="9"/><ellipse cx="38" cy="90" rx="6" ry="8"/><ellipse cx="55" cy="36" rx="5" ry="7"/></g>
+   <g fill="none" stroke="var(--b4,#d9823b)" stroke-width="2" stroke-linecap="round">
+     <path d="M48 16 c-4 -6 -2 -10 -6 -14"/><path d="M53 18 c3 -6 6 -8 6 -13"/><path d="M38 44 c-6 -2 -8 -6 -13 -6"/><path d="M64 52 c6 -2 9 1 13 -3"/>
+     <path d="M30 72 c-6 0 -8 4 -13 3"/><path d="M68 70 c5 -3 8 -1 12 -4"/><path d="M50 78 c-2 -5 0 -8 -3 -11"/></g>
+   <g fill="#fff" opacity=".75"><circle cx="44" cy="30" r="1.4"/><circle cx="57" cy="42" r="1.2"/><circle cx="36" cy="54" r="1.3"/><circle cx="62" cy="62" r="1.4"/>
+     <circle cx="47" cy="70" r="1.1"/><circle cx="28" cy="80" r="1.3"/><circle cx="72" cy="80" r="1.2"/><circle cx="52" cy="96" r="1.4"/><circle cx="40" cy="100" r="1.1"/><circle cx="62" cy="98" r="1.2"/></g>
+ </symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-blind" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6Z"/><path d="M4 20 20 4"/></g></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3.5l1.6-2.2h5.8L16.5 8H20v11H4z"/><circle cx="12" cy="13.3" r="3.3"/></g></symbol>`;
+const use = (id, cls='', st='') => `<svg class="${cls}" style="${st}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const ico = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
+function stars(n, on, off, size=16){
+  const one = `<svg viewBox="0 0 24 24" width="${size}" height="${size}"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z"/></svg>`;
+  const row = one.repeat(5);
+  return `<span class="stars" style="--on:${on};--off:${off}" role="img" aria-label="${fmt(n)} sur 5"><span class="st-off">${row}</span><span class="st-on" style="width:${n/5*100}%">${row}</span></span>`;
+}
+const sbar = `<div class="sb"><span>20:36</span><svg width="64" height="14" viewBox="0 0 64 14" fill="currentColor">
+  <rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3.5" width="3" height="9.5" rx="1"/><rect x="15" y="1" width="3" height="12" rx="1"/>
+  <rect x="34" y="1" width="26" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="36" y="3" width="17" height="8" rx="2"/><rect x="61" y="5" width="2" height="4" rx="1" opacity=".45"/></svg></div>`;
+
+/* ================= L'écran ================= */
+document.getElementById('screen').innerHTML = `${sbar}
+<div class="scroll" id="scroll">
+  <div class="blk" data-part="1" data-pos="bgb">${use('leaf','lf fill')}${use('leafline','lf ln')}</div>
+  <div class="hd" data-part="2" data-pos="tr"><div class="brand">judgeWeed</div><h1>Bonsoir</h1><div class="date">Dimanche 20 décembre</div></div>
+  <button class="live" data-part="3">
+    <div class="top"><div class="th"><canvas data-photo="live" width="152" height="152"></canvas></div>
+      <div><div class="k">Session en cours</div><div class="n">${LIVE.name}</div><div class="m">Bouche à ${LIVE.mouth} · <span data-t="left">${left()}</span></div></div></div>
+    <div class="bot"><div class="bar"><i data-bar style="width:${Math.min(100,elapsed/PIC_AT*100)}%"></i></div><div class="t tnum" data-t="el">${mmss(elapsed)}</div></div>
+  </button>
+  <h2 class="k" data-part="4" data-pos="side">Dernières dégustations</h2>
+  <div class="carw" data-part="5" data-pos="car"><div class="car">${PAST.map((p,i)=>`<button class="tile">
+    ${p.photo
+      ? `<div class="img"><canvas data-photo="${i}" width="504" height="428"></canvas><span class="src">${ico('i-cam')}photo Isley</span>`
+      : `<div class="img draw">${use('bud','','width:104px;height:146px;--b1:#a58ab8;--b2:#6c5a86;--b3:#6c5a86;--b4:#e8892f')}<span class="src">sans photo</span>`}
+      <span class="is ${p.isley}">${p.isley==='ok'?'Isley ✓':'Isley en attente'}</span></div>
+    <div class="b"><div class="r"><b>${fmt(p.note)}</b>${stars(p.note,'#e0a100','#e8e3d6',17)}</div><div class="n">${p.name}</div><div class="m">${p.ar.join(' · ')}</div><div class="m">${p.when}</div></div></button>`).join('')}</div></div>
+</div>
+<div class="acts" data-part="6" data-pos="in"><button class="btn s" aria-label="À l'aveugle (A/B)">${ico('i-blind')}</button><button class="btn p">${ico('i-plus')} Nouvelle dégustation</button></div>`;
+
+/* L'aplat descend jusqu'au milieu de la carte de session, quelle que soit la hauteur de l'en-tête */
+function sizeBlock(){ const c=document.querySelector('.live'), b=document.querySelector('.blk'); b.style.height = (c.offsetTop + c.offsetHeight*.52)+'px'; }
+
+/* ================= Photos simulées de têtes (canvas) ================= */
+function rngOf(a){ return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function renderBud(cv, o){
+  const W=cv.width, H=cv.height, ctx=cv.getContext('2d'), r=rngOf(o.seed);
+  const thumb=!!o.thumb, k = thumb ? W/150 : W/250;
+  /* fond : tissu sombre + bokeh de feuillage */
+  let g=ctx.createLinearGradient(0,0,W*.3,H); g.addColorStop(0,o.bg[0]); g.addColorStop(1,o.bg[1]); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.filter=`blur(${16*k}px)`;
+  for(let i=0;i<7;i++){ ctx.fillStyle=`hsla(${o.bokeh[0]+r()*30-15},${o.bokeh[1]}%,${22+r()*22}%,${.25+r()*.35})`;
+    ctx.beginPath(); ctx.arc(r()*W, r()*H, (18+r()*40)*k, 0, 7); ctx.fill(); }
+  ctx.restore();
+  /* silhouette de la tête */
+  const cx=W*(.5+(r()-.5)*.08), y0=thumb?H*.0:H*.07, y1=thumb?H*1.12:H*1.06, Rm=thumb?W*.46:W*.3, ph=r()*6;
+  const R=t=>{t=Math.min(1,Math.max(0,t)); return Rm*(.24+.76*Math.sin(t*Math.PI*.6))*(1+.09*Math.sin(t*16+ph));};
+  const P=(t,u)=>[cx+u*R(t), y0+t*(y1-y0)];
+  const sil=()=>{ ctx.beginPath(); for(let i=0;i<=60;i++){const[x,y]=P(i/60,-1); i?ctx.lineTo(x,y):ctx.moveTo(x,y);} for(let i=60;i>=0;i--){const[x,y]=P(i/60,1); ctx.lineTo(x,y);} ctx.closePath(); };
+  ctx.save(); ctx.filter=`blur(${12*k}px)`; ctx.fillStyle='rgba(0,0,0,.55)'; ctx.translate(6*k,8*k); sil(); ctx.fill(); ctx.restore();
+  const col=(h,s,l,a=1)=>`hsla(${h},${s}%,${Math.max(4,Math.min(92,l))}%,${a})`;
+  /* feuilles de sucre, derrière */
+  const leaves=[]; for(let i=0;i<(thumb?4:7);i++){ const side=r()<.5?-1:1, t=.25+r()*.7, [bx,by]=P(t,side*.75);
+    const ang=side*(.5+r()*.9)-Math.PI/2+(r()-.5)*.5, L=(30+r()*28)*k, wd=(7+r()*4)*k; leaves.push([bx,by,ang,L,wd]);
+    ctx.save(); ctx.translate(bx,by); ctx.rotate(ang+Math.PI/2);
+    const lg=ctx.createLinearGradient(-wd,0,wd,0); lg.addColorStop(0,col(o.h+12,o.s+4,o.l-14)); lg.addColorStop(.5,col(o.h+10,o.s,o.l-4)); lg.addColorStop(1,col(o.h+12,o.s+4,o.l-18));
+    ctx.fillStyle=lg; ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(wd*1.2,-L*.45,0,-L); ctx.quadraticCurveTo(-wd*1.2,-L*.45,0,0); ctx.fill();
+    ctx.strokeStyle=col(o.h+10,o.s,o.l-20,.6); ctx.lineWidth=.8*k; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-L*.9); ctx.stroke();
+    for(let j=0;j<60*o.frost;j++){ const q=r(), x=(r()-.5)*wd*1.4*(1-q), y=-q*L; ctx.fillStyle=`rgba(250,252,240,${.2+r()*.6})`; ctx.beginPath(); ctx.arc(x,y,(.3+r()*.7)*k,0,7); ctx.fill(); }
+    ctx.restore(); }
+  /* masse de base, sombre (les creux entre calices) */
+  sil(); ctx.fillStyle=col(o.h,o.s,o.l-20); ctx.fill();
+  /* calices */
+  const N=Math.round((thumb?200:300)), cal=[];
+  for(let i=0;i<N;i++){ const t=Math.pow(r(),.8), u=(r()*2-1)*.96; cal.push({t,u,z:1-Math.abs(u)+r()*.35}); }
+  cal.sort((a,b)=>a.z-b.z);
+  for(const c of cal){ const [x,y]=P(c.t,c.u), s=(4.5+r()*8)*k*(.55+.55*c.t)*(1.1-.35*Math.abs(c.u));
+    const light=(-c.u*.55)+(1-c.t)*.25+(c.z-.6)*.4, pur=r()<o.purple;
+    const h=pur?285+r()*20:o.h+(r()-.5)*14, sa=pur?22:o.s+(r()-.5)*10, l=(pur?o.l-8:o.l)+light*14+(r()-.5)*6;
+    ctx.save(); ctx.translate(x,y); ctx.rotate(c.u*1.05+(r()-.5)*.7);
+    const rg=ctx.createRadialGradient(-s*.28,-s*.25,s*.05,0,0,s*1.15);
+    rg.addColorStop(0,col(h,sa-6,l+20)); rg.addColorStop(.5,col(h,sa,l)); rg.addColorStop(1,col(h,sa+4,l-16));
+    ctx.fillStyle=rg; ctx.beginPath(); ctx.moveTo(0,-s); ctx.bezierCurveTo(s*.72,-s*.42,s*.66,s*.5,0,s*.62); ctx.bezierCurveTo(-s*.66,s*.5,-s*.72,-s*.42,0,-s); ctx.fill();
+    ctx.restore(); }
+  /* voile de givre */
+  ctx.save(); sil(); ctx.clip(); ctx.globalCompositeOperation='screen';
+  g=ctx.createLinearGradient(cx-Rm,0,cx+Rm,0); g.addColorStop(0,`rgba(235,245,225,${.16*o.frost})`); g.addColorStop(1,`rgba(235,245,225,${.04*o.frost})`); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); ctx.restore();
+  /* trichomes */
+  const NT=Math.round((thumb?1300:2600)*o.frost);
+  for(let i=0;i<NT;i++){ const t=Math.pow(r(),.8), u=(r()*2-1)*1.02, [x,y]=P(t,u), side=(-u+1)/2;
+    const a=(.18+r()*.7)*(.55+side*.6), rad=(.35+r()*.85)*k;
+    if(r()<.12){ ctx.shadowBlur=3*k; ctx.shadowColor='rgba(255,255,255,.7)'; } else ctx.shadowBlur=0;
+    ctx.fillStyle=`rgba(${248+r()*7|0},${250},${232+r()*20|0},${Math.min(1,a)})`; ctx.beginPath(); ctx.arc(x,y,rad,0,7); ctx.fill(); }
+  ctx.shadowBlur=0;
+  /* pistils */
+  for(let i=0;i<o.pistils;i++){ const t=.05+r()*.95, u=(r()<.5?-1:1)*(.25+r()*.8), [x,y]=P(t,u);
+    let dx=Math.sign(u)*(.6+r()*.6)+(r()-.5)*.6, dy=-.4-r()*.8; const m=Math.hypot(dx,dy); dx/=m; dy/=m;
+    const L=(5+r()*14)*k, cu=(r()-.5)*L*.9, ex=x+dx*L, ey=y+dy*L, qx=x+dx*L*.5-dy*cu, qy=y+dy*L*.5+dx*cu;
+    const hue=o.pistilHue+(r()-.5)*14, lt=r()<.25?26+r()*8:40+r()*18;
+    ctx.lineCap='round';
+    ctx.strokeStyle=`hsla(${hue},70%,${lt-16}%,.55)`; ctx.lineWidth=1.9*k; ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(qx,qy,ex,ey); ctx.stroke();
+    ctx.strokeStyle=`hsla(${hue},80%,${lt}%,1)`; ctx.lineWidth=1.05*k; ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(qx,qy,ex,ey); ctx.stroke();
+    ctx.strokeStyle=`hsla(${hue+8},90%,${lt+22}%,.5)`; ctx.lineWidth=.4*k; ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(qx,qy,ex,ey); ctx.stroke(); }
+  /* profondeur de champ : le haut et le bas se floutent */
+  if(!thumb){ const off=document.createElement('canvas'); off.width=W; off.height=H; const o2=off.getContext('2d');
+    o2.filter=`blur(${2.6*k}px)`; o2.drawImage(cv,0,0); o2.filter='none'; o2.globalCompositeOperation='destination-in';
+    const mg=o2.createLinearGradient(0,0,0,H); mg.addColorStop(0,'rgba(0,0,0,.9)'); mg.addColorStop(.2,'rgba(0,0,0,0)'); mg.addColorStop(.78,'rgba(0,0,0,0)'); mg.addColorStop(1,'rgba(0,0,0,1)');
+    o2.fillStyle=mg; o2.fillRect(0,0,W,H); ctx.drawImage(off,0,0); }
+  /* lumière, vignettage, grain */
+  g=ctx.createRadialGradient(W*.25,H*.12,0,W*.25,H*.12,W*.9); g.addColorStop(0,'rgba(255,250,230,.16)'); g.addColorStop(1,'rgba(255,250,230,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.5)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  const n=document.createElement('canvas'); n.width=n.height=96; const nc=n.getContext('2d'), id=nc.createImageData(96,96);
+  for(let i=0;i<id.data.length;i+=4){ const v=r()*255|0; id.data[i]=id.data[i+1]=id.data[i+2]=v; id.data[i+3]=255; } nc.putImageData(id,0,0);
+  ctx.save(); ctx.globalCompositeOperation='overlay'; ctx.globalAlpha=.07; ctx.fillStyle=ctx.createPattern(n,'repeat'); ctx.fillRect(0,0,W,H); ctx.restore();
+}
+document.querySelectorAll('canvas[data-photo]').forEach(cv=>{ const key=cv.dataset.photo; renderBud(cv, key==='live'?LIVE_PHOTO:PAST[+key].photo); });
+
+/* ================= Pastilles 1…6, déplaçables ================= */
+sizeBlock(); addEventListener('resize', sizeBlock);
+document.querySelectorAll('[data-part]').forEach(el=>{
+  const b=document.createElement('span'); b.className='pbadge '+(el.dataset.pos||''); b.textContent=el.dataset.part+(el.dataset.part==='1'?' fond':'');
+  if(getComputedStyle(el).position==='static') el.style.position='relative';
+  el.classList.add('pout'); el.appendChild(b);
+  let sx, sy, ox=0, oy=0, bx=0, by=0;
+  b.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); sx=e.clientX; sy=e.clientY; bx=ox; by=oy; });
+  b.addEventListener('pointermove', e=>{ if(!b.hasPointerCapture(e.pointerId)) return; ox=bx+e.clientX-sx; oy=by+e.clientY-sy; b.style.transform=`translate(${ox}px,${oy}px)`; });
+  b.addEventListener('click', e=>{ e.stopPropagation(); e.preventDefault(); });
+});
+document.querySelector('.blk').classList.remove('pout');   // le fond n'a pas besoin de contour
+document.getElementById('tg').addEventListener('change', e=>document.body.classList.toggle('nonum', !e.target.checked));
+
+/* ================= Minuteur vivant ================= */
+setInterval(()=>{
+  elapsed++;
+  document.querySelectorAll('[data-t="el"]').forEach(n=>n.textContent=mmss(elapsed));
+  document.querySelectorAll('[data-t="left"]').forEach(n=>n.textContent=left());
+  document.querySelectorAll('[data-bar]').forEach(n=>n.style.width=Math.min(100,elapsed/PIC_AT*100)+'%');
+}, 1000);
+</script>
+</body>
+</html>
