@@ -36,8 +36,9 @@ recultiver, et s'il distingue deux variétés à l'aveugle. Un seul dégustateur
   `/plants/{id}/status-history` (date de récolte → durée d'affinage). Isley reste la source des récoltes.
 - **Photos** : `GET /plants/{id}/images` (plus récente d'abord ; fichiers sous `/uploads` servis sans clé)
   → illustre la récolte (session en cours, cartes).
-- **Photo de la tête** (Matthis photographie la plus belle tête de chaque récolte) — *proposition de Claude* :
-  prise dans l'app à l'étape Aspect (facultative), envoyée à Isley par `POST /plants/{id}/images` (clé `write`)
+- **Photo de la tête** (Matthis photographie la plus belle tête de chaque récolte) — validé 20/12 : à l'étape
+  Aspect, deux choix, **garder la dernière photo d'Isley** (vignette affichée, présélectionnée — cas d'une récolte
+  déjà dégustée) ou **prendre une nouvelle photo**. Une nouvelle photo est envoyée à Isley par `POST /plants/{id}/images` (clé `write`)
   avec la description « judgeWeed · tête ». Choix de l'image affichée : photo « tête » la plus récente, sinon
   dernière photo du plant, sinon dessin de tête. Une photo déposée directement dans Isley avec cette description
   est reconnue de même. Les photos ne vivent que dans Isley.
