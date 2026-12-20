@@ -181,3 +181,12 @@ Le verdict peut se valider **avant** l'étape « fin » (le lendemain). La fin n
 - Le panneau à gauche des maquettes (sauter d'écran, avancer le minuteur de 5 min, simuler Isley injoignable) ne sert
   qu'à la démonstration. Sur téléphone, il s'ouvre par la petite languette ☰ au bord droit.
 - Une adresse comme `da-1-carnet-de-cave.html#peak` ouvre directement un écran.
+
+## Directions artistiques — premier tour écarté (20/12, Matthis)
+
+Le découpage des écrans et le parcours plaisent ; **aucune des trois DA n'est retenue** :
+- **Carnet de cave** — trop « vin ».
+- **Bocal pixel** — l'idée PixelStash se comprend, mais trop lourd, pas lisible.
+- **Labo de nuit** — fait « interface générée par IA ».
+
+Prochaine étape : partir de références que Matthis aime (apps de notation vin, bière, café, cannabis…).
