@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3ede0">
+<title>Dégustation — Carnet de cave</title>
+<style>
+/* ---- Structure commune (chaque direction la repeint) ---- */
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+button{font:inherit; color:inherit; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+button:disabled{cursor:default;}
+body{display:flex; align-items:center; justify-content:center; gap:40px; min-height:100vh; padding:24px;}
+.stage{flex:none;}
+.phone{position:relative; width:390px; height:844px; overflow:hidden; border-radius:46px;}
+#screen{height:100%;}
+.scr{display:flex; flex-direction:column; height:100%;}
+.top{flex:none; display:flex; align-items:center; gap:10px; padding:52px 16px 10px; min-height:104px;}
+.top__back, .top__sp{flex:none; width:44px; height:44px; display:grid; place-items:center;}
+.top__back svg{width:22px; height:22px;}
+.top__mid{flex:1; min-width:0;}
+.top__title{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.top__sub{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.timer{flex:none; display:flex; align-items:center; gap:6px; height:40px; padding:0 12px; font-variant-numeric:tabular-nums;}
+.timer svg{width:16px; height:16px;}
+.body{flex:1; overflow-y:auto; overflow-x:hidden; padding:6px 18px 24px; -webkit-overflow-scrolling:touch;}
+.bar{flex:none; display:flex; gap:10px; padding:12px 16px 34px;}
+.bar--stack{flex-direction:column;}
+.btn{min-height:58px; padding:0 18px; display:flex; align-items:center; justify-content:center; gap:10px; text-align:center;}
+.btn--main{flex:1;}
+.btn--skip{flex:none; min-width:104px;}
+.btn--small{min-height:40px; padding:0 14px; margin-top:8px;}
+.btn svg{width:20px; height:20px; flex:none;}
+.h{display:flex; align-items:baseline; gap:8px; margin:22px 0 10px;}
+.h:first-child{margin-top:8px;}
+.req, .hint-i{margin-left:auto;}
+.hint{margin:12px 0;}
+.center{text-align:center;}
+.chips{display:flex; flex-wrap:wrap; gap:8px;}
+.chip{min-height:48px; padding:0 14px;}
+.chips--seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr;}
+.chips--seg .chip{padding:0 4px;}
+.fams{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.fam{position:relative; min-height:64px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:8px 12px 8px 48px; text-align:left;}
+.fam__ico{position:absolute; left:12px; top:50%; transform:translateY(-50%); width:26px; height:26px; display:grid; place-items:center;}
+.fam__ico svg{width:26px; height:26px;}
+.fam__n{display:block; margin-top:2px;}
+.panel{grid-column:1/-1; padding:14px; position:relative;}
+.panel::before{left:calc(25% - 6px);} .panel--r::before{left:calc(75% - 6px);}
+.panel__h{display:flex; align-items:center; gap:8px; margin-bottom:12px;}
+.panel__close{margin-left:auto; min-height:36px; padding:0 14px;}
+.scale{display:grid; grid-template-columns:repeat(5,1fr); gap:8px;}
+.scale button{min-height:58px;}
+.slider{display:grid; grid-template-columns:64px 1fr 74px; align-items:center; gap:8px; margin:6px 0 14px;}
+.slider__r{text-align:right;}
+.slider__track{display:grid; grid-template-columns:repeat(5,1fr); gap:6px;}
+.seg{height:52px;}
+.harvs{display:flex; flex-direction:column; gap:8px;}
+.harv{display:flex; align-items:center; gap:14px; min-height:68px; padding:10px 14px; text-align:left;}
+.harv__radio{flex:none; width:22px; height:22px;}
+.harv__txt{display:flex; flex-direction:column; gap:3px;}
+.src{margin-top:8px;}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.stepper{display:grid; grid-template-columns:52px 1fr 52px; align-items:center; text-align:center;}
+.stepper button{height:52px;}
+.more{margin-top:18px;}
+.more summary{min-height:44px; display:flex; align-items:center; cursor:pointer;}
+.tabs{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:4px;}
+.tab{min-height:48px;}
+.live{display:grid; grid-template-columns:1fr auto; grid-template-areas:"k t" "n t" "m t"; gap:2px 12px; width:100%; text-align:left; padding:16px 18px; margin-top:6px;}
+.live__k{grid-area:k;} .live__name{grid-area:n;} .live__meta{grid-area:m;} .live__t{grid-area:t; align-self:center; font-variant-numeric:tabular-nums;}
+.cards{display:flex; flex-direction:column; gap:10px;}
+.card{display:flex; flex-direction:column; gap:4px; width:100%; text-align:left; padding:14px 16px;}
+.card__foot{display:flex; align-items:center; justify-content:space-between; margin-top:4px;}
+.badge{display:inline-block; padding:3px 8px; white-space:nowrap;}
+.bigtimer{display:flex; flex-direction:column; align-items:center; padding:18px 0 10px;}
+.bigtimer__t{font-variant-numeric:tabular-nums; line-height:1;}
+.remind{margin:8px 0 12px; padding:12px 14px; display:flex; align-items:center; gap:8px;}
+.remind svg{width:18px; height:18px;}
+.progress{height:6px; margin:6px 0 10px; overflow:hidden;}
+.progress span{display:block; height:100%;}
+.steps{list-style:none; display:flex; flex-direction:column; gap:6px;}
+.step button{width:100%; display:grid; grid-template-columns:34px auto 1fr; align-items:center; gap:10px; min-height:52px; padding:6px 12px; text-align:left;}
+.step__dot{width:28px; height:28px; display:grid; place-items:center;}
+.step__s{text-align:right; max-width:62%; justify-self:end;}
+.step__t{white-space:nowrap;}
+.notebig .scale button{min-height:70px;}
+.input{width:100%; min-height:52px; padding:12px 14px; font:inherit;}
+textarea.input{margin-top:8px;}
+.hero{padding:18px; margin-bottom:12px;}
+.hero__note{display:flex; align-items:center; gap:12px; margin:10px 0 6px; flex-wrap:wrap;}
+.hero__tags, .tags{display:flex; flex-wrap:wrap; gap:6px;}
+.tag{display:inline-block; padding:5px 10px;}
+.isley{padding:12px 14px; margin-bottom:12px; display:flex; flex-direction:column; gap:2px;}
+.isley small{display:block;}
+.isley svg{width:16px; height:16px; vertical-align:-3px;}
+.sec{padding:14px 0; }
+.sec h3{margin-bottom:10px;}
+.kv{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px;}
+.kv--col{flex-direction:column; align-items:flex-start;}
+.chart{width:100%; height:auto; display:block; margin-top:6px;}
+.chart polyline{fill:none; stroke-width:2.5;}
+.legend{display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px;}
+.lg::before{content:""; display:inline-block; width:10px; height:10px; margin-right:5px; vertical-align:-1px;}
+.bsteps{display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin:4px 0 14px;}
+.bsteps span{text-align:center; padding-top:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pair{display:grid; grid-template-columns:52px 1fr; grid-template-areas:"i n" "i m"; align-items:center; gap:0 12px; padding:12px; margin-bottom:8px;}
+.pair__ini{grid-area:i; width:52px; height:52px; display:grid; place-items:center;}
+.pair__n{grid-area:n;} .pair__m{grid-area:m;}
+.carton{width:100%; height:auto; display:block; margin:4px 0 10px;}
+.rules{list-style:none; display:flex; flex-direction:column; gap:8px;}
+.rules li{padding-left:22px; position:relative;}
+.rules li::before{content:"✓"; position:absolute; left:0;}
+.ritual{text-align:center; padding:30px 10px; display:flex; flex-direction:column; align-items:center; gap:12px;}
+.ritual svg{width:96px; height:96px;}
+.abba{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:8px 0 6px;}
+.abba span{height:72px; display:grid; place-items:center;}
+.pass2{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+.bigchoice{min-height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:10px;}
+.bigchoice svg{width:44px; height:44px;}
+.pref{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:10px;}
+.pref:has(> :nth-child(2):last-child){grid-template-columns:1fr 1fr;}
+.pref__b{min-height:96px;}
+.vs{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.vs__col{padding:12px; display:flex; flex-direction:column; gap:4px; align-items:flex-start;}
+.vs__h{margin-top:10px;}
+.toast{position:absolute; left:14px; right:14px; bottom:110px; display:flex; align-items:center; gap:10px; padding:12px 14px;
+  opacity:0; transform:translateY(10px); pointer-events:none; transition:.25s; z-index:5;}
+.toast.show{opacity:1; transform:none; pointer-events:auto;}
+.toast span{flex:1;}
+.toast svg{width:16px; height:16px; vertical-align:-3px;}
+.toast button{min-height:40px; padding:0 14px;}
+/* panneau de démonstration (ordinateur) */
+.nav{width:220px; display:flex; flex-direction:column; gap:6px;}
+.nav__home{margin-bottom:8px; text-decoration:none;}
+.nav h1{margin-bottom:4px;}
+.nav p{margin:2px 0 10px;}
+#nav-list{display:flex; flex-direction:column; gap:4px;}
+#nav-list button, .nav__demo button{text-align:left; padding:9px 12px;}
+.nav__demo{display:flex; flex-direction:column; gap:4px; margin-top:14px;}
+.navbtn{display:none;}
+@media (max-width:700px){
+  body{padding:0; display:block;}
+  .phone{width:100vw; height:100vh; height:100dvh; border-radius:0; border:0 !important; box-shadow:none !important;}
+  .top{padding-top:calc(14px + env(safe-area-inset-top,0px)); min-height:0;}
+  .bar{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));}
+  .nav{position:fixed; inset:0 30% 0 0; z-index:20; padding:20px; overflow:auto; transform:translateX(-105%); transition:.25s; width:auto;}
+  body.nav-open .nav{transform:none;}
+  .navbtn{display:grid; place-items:center; position:fixed; z-index:21; right:0; top:42%; width:22px; height:48px; opacity:.55; border-radius:6px 0 0 6px !important; font-size:12px;}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important;} }
+
+/* ===== Direction : Carnet de cave ===== */
+:root{--paper:#f4eee1; --paper2:#ebe2cf; --ink:#2b1d1a; --ink2:#6b5a50; --wine:#6e1f2f; --wine2:#8f3446; --rose:#f3dcd9; --gold:#a8823a; --sage:#56704f;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;}
+body{background:#2a211d radial-gradient(ellipse at 30% 20%, #3b2d27, #1d1613 70%); color:var(--ink); font-family:var(--serif);}
+.phone{background:var(--paper); border:11px solid #140f0d; box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 0 0 1px #000;
+  background-image:radial-gradient(rgba(110,31,47,.035) 1px, transparent 1px); background-size:5px 5px;}
+.sc{font-variant:small-caps; letter-spacing:.12em; text-transform:lowercase; font-size:15px; color:var(--wine);}
+.h{border-bottom:1px solid rgba(168,130,58,.45); padding-bottom:6px;}
+.h::before{content:"❦"; color:var(--gold); font-size:13px;}
+.req, .hint-i{font-style:italic; font-size:13px; color:var(--ink2);}
+.hint{font-style:italic; color:var(--ink2); font-size:15px; line-height:1.45;}
+.src{font-size:12.5px; color:var(--ink2); font-style:italic;}
+.top{border-bottom:1px double rgba(168,130,58,.6);}
+.top__title{font-size:22px; color:var(--ink);}
+.rom{color:var(--gold); font-style:italic; margin-right:2px;}
+.top__sub{font-size:13.5px; font-style:italic; color:var(--ink2);}
+.top__back{color:var(--wine); border-radius:50%;}
+.timer{border:1px solid var(--wine); color:var(--wine); border-radius:999px; font-size:15px; background:var(--paper);}
+.top--home{justify-content:center; border-bottom:0; padding-bottom:0;}
+.brand{display:flex; flex-direction:column; align-items:center; line-height:1;}
+.brand__k{font-variant:small-caps; letter-spacing:.3em; font-size:13px; color:var(--gold);}
+.brand__t{font-size:34px; color:var(--wine); font-style:italic; margin-top:4px;}
+.label{margin:8px auto 14px; padding:12px; text-align:center; border:1px solid var(--gold); outline:1px solid var(--gold); outline-offset:3px; display:flex; flex-direction:column; gap:2px; width:78%;}
+.label span{font-variant:small-caps; letter-spacing:.2em; font-size:12px; color:var(--ink2);}
+.label b{font-weight:400; font-size:20px; color:var(--ink);}
+.label i{font-size:12px; color:var(--gold);}
+.btn{border-radius:999px; font-size:18px; font-family:var(--serif);}
+.btn--main{background:var(--wine); color:#fbf4e8; box-shadow:0 2px 0 #4a1320;}
+.btn--main:active{background:var(--wine2);}
+.btn--skip, .btn--ghost{border:1px solid var(--ink2); color:var(--ink2); font-style:italic;}
+.btn--small{border:1px solid var(--wine); color:var(--wine); font-size:15px;}
+.chip{border:1px solid rgba(110,31,47,.45); border-radius:999px; font-size:16px; background:rgba(255,255,255,.35);}
+.chip--on{background:var(--wine); color:#fbf4e8; border-color:var(--wine);}
+.chips--seg{gap:0; border:1px solid var(--wine); border-radius:999px; overflow:hidden;}
+.chips--seg .chip{border:0; border-radius:0; border-left:1px solid rgba(110,31,47,.3); background:transparent; font-size:15px;}
+.chips--seg .chip:first-child{border-left:0;}
+.chips--seg .chip--on{background:var(--wine); color:#fbf4e8;}
+.fam{border:1px solid rgba(43,29,26,.25); background:var(--paper2); border-radius:14px; font-size:18px; color:var(--ink);}
+.fam__ico{color:var(--gold);}
+.fam__n{font-size:12.5px; font-style:italic; color:var(--wine);}
+.fam--on{border:1.5px solid var(--wine); background:var(--rose);}
+.fam--on .fam__ico{color:var(--wine);}
+.fam--open{background:var(--wine); color:#fbf4e8;} .fam--open .fam__ico, .fam--open .fam__n{color:#f3d8a8;}
+.panel{border:1px solid var(--wine); border-radius:14px; background:#fffaf0; position:relative;}
+.panel::before{content:""; position:absolute; top:-7px; width:12px; height:12px; background:#fffaf0; border-left:1px solid var(--wine); border-top:1px solid var(--wine); transform:rotate(45deg);}
+.panel__h{font-size:17px; color:var(--wine);} .panel__h em{color:var(--ink2); font-size:13px;}
+.panel__close{border:1px solid var(--wine); border-radius:999px; color:var(--wine); font-size:14px;}
+.scale button{border:1px solid rgba(110,31,47,.4); border-radius:12px; font-size:14px; font-style:italic; color:var(--ink2); background:rgba(255,255,255,.4); position:relative; overflow:hidden;}
+.scale button.fill{background:linear-gradient(to top, var(--rose) 0 var(--lvl,50%), rgba(255,255,255,.4) 0);}
+.scale button:nth-child(1){--lvl:20%} .scale button:nth-child(2){--lvl:40%} .scale button:nth-child(3){--lvl:60%} .scale button:nth-child(4){--lvl:80%} .scale button:nth-child(5){--lvl:100%}
+.scale button.on{background:var(--wine); color:#fbf4e8; font-style:normal; border-color:var(--wine);}
+.notebig .scale button{font-size:28px; font-style:normal; border-radius:50%; aspect-ratio:1; min-height:0;}
+.slider{font-size:15px;} .slider__l, .slider__r{font-style:italic; color:var(--ink2);}
+.slider__track{gap:0; border-top:1px solid var(--wine); position:relative; height:52px; align-items:center;}
+.seg{position:relative;}
+.seg::after{content:""; position:absolute; left:50%; top:-1px; width:1px; height:12px; background:var(--wine);}
+.seg.on::before{content:""; position:absolute; left:50%; top:-12px; width:22px; height:22px; margin-left:-11px; border-radius:50%; background:var(--wine); box-shadow:0 0 0 4px var(--paper), 0 0 0 5px var(--wine);}
+.harv{border:1px solid rgba(43,29,26,.2); border-radius:14px; background:rgba(255,255,255,.35);}
+.harv__radio{border:1.5px solid var(--wine); border-radius:50%;}
+.harv--on{border-color:var(--wine); background:var(--rose);}
+.harv--on .harv__radio{background:radial-gradient(var(--wine) 0 45%, transparent 50%);}
+.harv__name{font-size:18px;} .harv__meta{font-size:13.5px; color:var(--ink2); font-style:italic;} .harv__meta b{color:var(--wine); font-weight:400;}
+.stepper{border:1px solid var(--wine); border-radius:999px; overflow:hidden;}
+.stepper b{font-size:24px; font-weight:400;} .stepper button{color:var(--wine); font-size:24px;}
+.more summary{font-style:italic; color:var(--wine);}
+.tab{border-bottom:2px solid transparent; font-size:16px; color:var(--ink2); font-style:italic;}
+.tab--on{border-bottom-color:var(--wine); color:var(--wine); font-style:normal;}
+.live{border:1px solid var(--wine); border-radius:16px; background:var(--rose);}
+.live__k .sc{font-size:13px;} .live__name{font-size:22px;} .live__meta{font-size:14px; color:var(--ink2); font-style:italic;} .live__meta b{color:var(--wine);}
+.live__t{font-size:24px; color:var(--wine);}
+.card{border-bottom:1px solid rgba(168,130,58,.45);} .card:last-child{border-bottom:0;}
+.card__name{font-size:19px;} .card__meta{font-size:14px; font-style:italic; color:var(--ink2);}
+.badge{font-size:12px; border-radius:999px; font-variant:small-caps; letter-spacing:.06em;}
+.badge--ok{color:var(--sage); border:1px solid var(--sage);} .badge--wait{color:#9a5b12; border:1px solid #c58a3a; background:#fbefd8;}
+.glasses{display:inline-flex; gap:4px;}
+.glasses i{width:11px; height:15px; border:1.3px solid var(--wine); border-radius:2px 2px 6px 6px; position:relative;}
+.glasses i.on{background:linear-gradient(to top, var(--wine) 0 65%, transparent 0);}
+.bigtimer__l{font-variant:small-caps; letter-spacing:.2em; color:var(--gold); font-size:13px;}
+.bigtimer__t{font-size:76px; color:var(--wine); font-weight:400; margin-top:6px;}
+.remind{border-radius:12px; font-style:italic; font-size:15px; color:var(--ink2); border:1px dashed var(--gold); justify-content:center;}
+.remind--now{background:var(--wine); color:#fbf4e8; border:0; font-style:normal; font-size:17px;}
+.remind--late{background:#fbefd8; color:#7d4a0e; border:1px solid #c58a3a;}
+.progress{background:var(--paper2); border-radius:9px;} .progress span{background:var(--gold);}
+.step button{border-radius:12px; font-size:16.5px;}
+.step__dot{border:1px solid var(--ink2); border-radius:50%; font-size:13px; color:var(--ink2);}
+.step__s{font-size:13px; font-style:italic; color:var(--ink2);}
+.step--done .step__t{color:var(--ink2); text-decoration:line-through; text-decoration-color:rgba(168,130,58,.7);}
+.step--done .step__dot{background:var(--gold); border-color:var(--gold); color:#fff;}
+.step--now button{background:var(--rose); border:1.5px solid var(--wine);} .step--now .step__dot{background:var(--wine); color:#fff; border-color:var(--wine);} .step--now .step__s{color:var(--wine); font-style:normal;}
+.step--late button{background:#fbefd8; border:1px solid #c58a3a;} .step--late .step__s{color:#7d4a0e;}
+.input{border:0; border-bottom:1px solid var(--wine); background:transparent; font-size:20px; font-style:italic; color:var(--ink); font-family:var(--serif);}
+textarea.input{border:1px solid rgba(110,31,47,.35); border-radius:10px; font-size:16px;}
+.input:focus{outline:none; border-color:var(--gold);}
+.hero{text-align:center; border:1px solid var(--gold); outline:1px solid var(--gold); outline-offset:-6px; padding:24px 18px; background:#fffaf0;}
+.hero__name{font-size:30px; color:var(--wine); font-style:italic;} .hero__meta{font-size:13.5px; color:var(--ink2); margin-top:4px;}
+.hero__note{justify-content:center;} .hero__note .glasses i{width:14px; height:19px;}
+.hero__word{font-size:20px; font-style:italic;} .hero__tags{justify-content:center;}
+.tag{border:1px solid rgba(110,31,47,.3); border-radius:999px; font-size:14px; background:rgba(255,255,255,.5);} .tag b{font-weight:400; color:var(--wine);}
+.isley{border-radius:12px; font-size:15px; border:1px solid var(--ink2);} .isley small{font-size:12.5px; font-style:italic; color:var(--ink2);}
+.isley--ok{border-color:var(--sage); color:var(--sage); background:#eef3ea;} .isley--wait{border-color:#c58a3a; color:#7d4a0e; background:#fbefd8;}
+.sec{border-top:1px solid rgba(168,130,58,.45);}
+.kv > span{font-style:italic; color:var(--ink2); font-size:14.5px;} .kv b{font-weight:400;}
+.chart .grid{stroke:rgba(168,130,58,.35); stroke-dasharray:2 4;} .chart text{font:italic 12px var(--serif); fill:var(--ink2);}
+.c0{stroke:var(--wine); fill:var(--wine);} .c1{stroke:var(--gold); fill:var(--gold);} .c2{stroke:var(--sage); fill:var(--sage);}
+.legend{font-size:12.5px; font-style:italic; color:var(--ink2);}
+.lg0::before{background:var(--wine);} .lg1::before{background:var(--gold);} .lg2::before{background:var(--sage);} .lg::before{border-radius:50%;}
+.bsteps span{font-size:11px; color:var(--ink2); border-top:2px solid var(--paper2); font-style:italic;}
+.bsteps .done{border-color:var(--gold);} .bsteps .on{border-color:var(--wine); color:var(--wine); font-style:normal;}
+.pair{border:1px solid rgba(43,29,26,.2); border-radius:14px;}
+.pair__ini{border:1px solid var(--wine); border-radius:50%; font-size:28px; color:var(--wine); font-style:italic;}
+.pair__n{font-size:18px;} .pair__m{font-size:13px; color:var(--ink2); font-style:italic;}
+.carton__paper{fill:#fffaf0; stroke:var(--ink2); stroke-width:1;} .carton__fold{stroke:var(--ink2); stroke-dasharray:3 3;}
+.carton__zone{fill:var(--rose); stroke:var(--wine); stroke-dasharray:4 3;} .carton__ini{font:italic 34px var(--serif); fill:#7a7068;}
+.carton__cap{font:italic 11px var(--serif); fill:var(--ink2);}
+.rules li{font-size:16px; line-height:1.35;} .rules li::before{color:var(--gold);} .rules b{color:var(--wine); font-weight:400;}
+.ritual{color:var(--wine);} .ritual p{font-size:18px; color:var(--ink); line-height:1.4;} .ritual b{font-weight:400; color:var(--wine);}
+.ab{font-style:italic; font-size:24px;}
+.abba span{border:1px solid rgba(110,31,47,.35); border-radius:50%; aspect-ratio:1; height:auto; font-size:30px; font-style:italic; color:var(--ink2);}
+.abba .done{background:var(--paper2); color:var(--gold);} .abba .on{background:var(--wine); color:#fbf4e8; border-color:var(--wine);}
+.bigchoice{border:1px solid var(--wine); border-radius:18px; color:var(--wine); background:#fffaf0;} .bigchoice b{font-weight:400; font-size:19px; color:var(--ink);} .bigchoice small{font-style:italic; color:var(--ink2);}
+.pref__b{border:1px solid var(--wine); border-radius:18px; font-size:28px; font-style:italic; color:var(--wine);} .pref__b.on{background:var(--wine); color:#fbf4e8;}
+.vs__col{border:1px solid rgba(43,29,26,.2); border-radius:14px; background:#fffaf0;} .vs__col--pref{border-color:var(--wine);}
+.vs__l{font-size:30px; font-style:italic; color:var(--wine); line-height:1;} .vs__n{font-size:15px;}
+.vs__h{font-variant:small-caps; letter-spacing:.12em; color:var(--gold); font-size:12px;} .vs__v{font-size:13.5px; color:var(--ink);}
+.toast{background:var(--ink); color:var(--paper); border-radius:14px; font-size:15px;} .toast button{background:var(--paper); color:var(--wine); border-radius:999px;}
+.nav{color:#e8dccb; font-family:var(--serif);} .nav__home{color:#d8b878; font-style:italic;} .nav h1{font-weight:400; font-style:italic; font-size:26px; color:#f4eee1;} .nav p{font-size:13.5px; color:#b8a898; line-height:1.4;}
+#nav-list button, .nav__demo button{border-radius:999px; border:1px solid rgba(216,184,120,.3); color:#e8dccb;}
+#nav-list button.on{background:#6e1f2f; border-color:#6e1f2f;} .nav__demo button{font-size:13px; font-style:italic;} .nav__demo button.on{background:#7d4a0e;}
+.navbtn{background:var(--wine); color:#fff; border-radius:50%;}
+@media (max-width:700px){ .nav{background:#2a211d;} }
+
+</style>
+</head>
+<body>
+<aside class="nav" aria-label="Navigation de la maquette">
+  <a class="nav__home" href="index.html">← Toutes les directions</a>
+  <h1>Carnet de cave</h1>
+  <p>Papier crème, encre bordeaux, filets dorés : le carnet du sommelier. Écrans clés ci-dessous ; tout est cliquable dans le téléphone.</p>
+  <div id="nav-list"></div>
+  <div class="nav__demo">
+    <button data-a="advance">⏩ Avancer le minuteur de 5 min</button>
+    <button data-a="isley">⚠ Simuler Isley injoignable</button>
+  </div>
+</aside>
+<div class="stage"><div class="phone"><div id="screen"></div><div id="toast" class="toast" role="status"></div></div></div>
+<button class="navbtn" data-a="nav" aria-label="Écrans de la maquette">☰</button>
+<script>
+window.SKIN = (function(){
+  const ROM = ['Prélude','I','II','III','IV','V','VI','VII'];
+  const s = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.4}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const ICO = {
+    fruite: s('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5.5"/><path d="M12 6.5v11M6.5 12h11M8.2 8.2l7.6 7.6M15.8 8.2l-7.6 7.6"/>'),
+    sucre: s('<path d="M7 9l10 6M7 15l10-6"/><ellipse cx="12" cy="12" rx="4.5" ry="3.2"/><path d="M3.5 8.5l3.5 3.5-3.5 3.5M20.5 8.5L17 12l3.5 3.5"/>'),
+    vegetal: s('<path d="M5 19C5 10 11 5 19 5c0 8-5 14-14 14z"/><path d="M5 19L14 10"/>'),
+    epice: s('<path d="M12 3l1.8 5.6L19.5 7l-3.2 5 3.2 5-5.7-1.6L12 21l-1.8-5.6L4.5 17l3.2-5-3.2-5 5.7 1.6z"/><circle cx="12" cy="12" r="1.6"/>'),
+    funk: s('<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/>'),
+    tete: s('<path d="M8 20v-3.5C5.5 15 4.5 12.6 4.8 10A7 7 0 0 1 18.6 9l1.4 3.2-1.8.6V16a2 2 0 0 1-2 2h-2v2"/><path d="M10 8.5c1-1 3-1 4 .5"/>'),
+    corps: s('<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M7 9.5l5 1.5 5-1.5M9 21l3-7 3 7"/>'),
+    neg: s('<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.1"/>')
+  };
+  return {
+    brand: `<span class="brand__k">Carnet de</span><span class="brand__t">Dégustation</span>`,
+    ornament: `<div class="label"><span>Récoltes de la maison</span><b>Millésime 2026</b><i>— cave de l'armoire —</i></div>`,
+    back: s('<path d="M15 5l-7 7 7 7"/>',1.8),
+    clock: s('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/>',1.6),
+    bell: s('<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/>',1.6),
+    icoPlus: s('<path d="M12 5v14M5 12h14"/>',1.8),
+    icoBlind: s('<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M4 20L20 4"/>',1.6),
+    icoOk: s('<path d="M5 12.5l4.5 4.5L19 7.5"/>',2),
+    icoNose: s('<path d="M12 3c-1 5-4 9-4 12a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3"/><path d="M9 21c1 .7 5 .7 6 0"/>'),
+    icoMouth: s('<path d="M3 12c3-3 6-3 9-1.5C15 9 18 9 21 12c-3 4-6 5-9 5s-6-1-9-5z"/><path d="M3 12h18"/>'),
+    icoShuffle: s('<path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c4 0 6-10 10-10h4"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/>',1.2),
+    icoUnroll: s('<path d="M4 7h11a4 4 0 0 1 0 8h-3"/><circle cx="16" cy="11" r="1.5"/><path d="M4 7v10h8"/><path d="M8 11h3"/>',1.2),
+    famIcon: k => ICO[k] || '',
+    kicker: t => `<span class="sc">${t}</span>`,
+    step: (i, l) => `<span class="rom">${ROM[i]}</span> ${l}`,
+    next: l => `${l}`,
+    rating: n => `<span class="glasses" aria-label="${n} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`,
+    intLabels: ['léger','discret','net','marqué','intense'],
+    powLabels: ['à peine','doux','franc','fort','massif'],
+    noteLabels: ['1','2','3','4','5']
+  };
+})();
+
+</script>
+<script>
+/* ===== Maquette cliquable — moteur commun (données fictives, rien n'est envoyé) ===== */
+(function(){
+'use strict';
+const SK = window.SKIN;
+
+/* ---------- Listes exactes du socle §5 ---------- */
+const AROMES = [
+  {k:'fruite', l:'Fruité', items:['Agrumes','Tropical (mangue, ananas)','Baies (fraise, myrtille)','Fruits (raisin, pêche, poire)','Acidulé']},
+  {k:'sucre', l:'Sucré', items:['Bonbon','Crémeux / vanille','Pâtisserie / gâteau']},
+  {k:'vegetal', l:'Végétal', items:['Herbes aromatiques','Menthe / camphre','Herbe verte / citronnelle','Foin / paille','Pin / résineux','Bois (cèdre, santal)','Thé noir','Floral']},
+  {k:'epice', l:'Épicé & terre', items:['Poivre','Épices douces','Encens / Haze','Terreux','Grillé / noisette']},
+  {k:'funk', l:'Funk', items:['Gaz / carburant','Skunk','Fromage / animal','Chimique / plastique','Renfermé / moisi']}
+];
+const RESSENTIS = [
+  {k:'tete', l:'Tête', items:['Euphorique','Rieur','Énergisant','Motivé','Créatif','Concentré','Sociable / bavard','Cérébral / pensées qui fusent','Rêveur','Planant / psyché','Tête embrumée']},
+  {k:'corps', l:'Corps', items:['Picotements','Muscles détendus','Corps lourd / fondu','Couchlock','Somnolent','Fringale']},
+  {k:'neg', l:'Négatifs', items:['Anxieux / paranoïa','Cœur rapide','Bouche sèche','Yeux secs / rouges','Mal de tête','Fatigue après coup']}
+];
+const SLIDERS = [['Tête','Corps'],['Énergie','Sédation'],['Clarté','Brouillard']];
+
+/* ---------- Données fictives ---------- */
+const SESSION_DAY = new Date('2026-12-29T12:00:00');
+const HARVESTS = [
+  {id:'lbb',   name:'Livers Big Brussels',      cut:'2026-11-18', status:'Curing'},
+  {id:'mwhs',  name:'MWHS #1',                  cut:'2026-11-10', status:'Curing'},
+  {id:'osmh2', name:'Old School Mango Haze #2', cut:'2026-10-27', status:'Success'},
+  {id:'osmh1', name:'Old School Mango Haze #1', cut:'2026-10-20', status:'Success'}
+];
+const affinage = h => Math.round((SESSION_DAY - new Date(h.cut+'T12:00:00'))/864e5);
+const H = id => HARVESTS.find(h=>h.id===id);
+
+const FICHE_MWHS = {
+  id:'mwhs', title:'MWHS #1', date:'lun. 28/12 · 20:05', aff:48, method:'Joint', days:6, company:'Seul', by:'moi',
+  note:4, word:'Givré, crémeux', usage:'Soirée', again:'Oui',
+  aspect:['Compacte','Givré','Trichomes brillants','Vert foncé','Pistils orange','Manucure propre'], givre:4,
+  nez:[{pass:'Au bocal', int:4, fams:{'Sucré':['Crémeux / vanille'],'Fruité':['Agrumes']}},
+       {pass:'Effrité', int:5, fams:{'Funk':['Gaz / carburant'],'Sucré':['Crémeux / vanille','Pâtisserie / gâteau']}}],
+  bouche:{fams:{'Sucré':['Crémeux / vanille'],'Épicé & terre':[]}, fidel:4, texture:'Douce, crémeuse', persist:'Longue', cendre:'Grise, régulière'},
+  effet:{montee:[2,2,2], pic:[4,3,2], fin:[4,4,3]}, power:{montee:2,pic:4,fin:2},
+  ress:{montee:['Euphorique'], pic:['Rieur','Muscles détendus','Bouche sèche'], fin:['Somnolent']},
+  monteeT:'5-15 min', duree:'2 h 30', descente:'Douce',
+  isley:{st:'sent', id:212}
+};
+const RECENTS = [
+  {fiche:'mwhs', name:'MWHS #1', when:'lun. 28/12', note:4, word:'Givré, crémeux', isley:'sent'},
+  {fiche:null, name:'Old School Mango Haze #2', when:'lun. 14/12', note:4, word:'Mangue mûre', isley:'sent'},
+  {fiche:null, name:'Old School Mango Haze #1', when:'dim. 06/12', note:3, word:'Encens', isley:'pending'}
+];
+
+/* ---------- État ---------- */
+const S = {
+  screen:'home', prev:[], nav:false,
+  elapsed: 41*60+20,            // secondes depuis la bouche (session Livers Big Brussels)
+  notified:false, isleyDown:false,
+  ctx:{harvest:'lbb', method:'Joint', days:7, company:'Seul', by:'moi'},
+  pass:'bocal',
+  sel:{}, int:{},
+  peak:{sl:[0,0,0], power:0},
+  filled:{contexte:true, aspect:true, nez:true, bouche:true, montee:true, pic:false, fin:false, verdict:false},
+  verdict:{note:0, usage:null, again:null, word:''},
+  fiche:'mwhs', currentIsley:null,
+  noseCtx:{mode:'normal', sample:'A', what:'nez'},
+  blind:{step:0, pick:['mwhs','lbb'], ini:['M','L'], carton:[false,false], pass:0, done:[false,false,false,false], pref:null, a:null}
+};
+const sel = k => S.sel[k] || (S.sel[k] = {fams:[], picks:[], open:null});
+
+/* ---------- Petits utilitaires ---------- */
+const $ = q => document.querySelector(q);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mmss = t => { t = Math.max(0, Math.floor(t)); const h=Math.floor(t/3600), m=Math.floor(t/60)%60, s=t%60;
+  return (h? h+':'+String(m).padStart(2,'0') : String(m).padStart(2,'0')) + ':' + String(s).padStart(2,'0'); };
+const A = (a, v, extra='') => `data-a="${a}"${v!==undefined?` data-v="${esc(v)}"`:''} ${extra}`;
+
+function top(title, sub, opt={}){
+  return `<header class="top">
+    ${opt.noBack? '<span class="top__sp"></span>' : `<button class="top__back" ${A('back')} aria-label="Retour">${SK.back}</button>`}
+    <div class="top__mid"><div class="top__title">${title}</div>${sub?`<div class="top__sub">${sub}</div>`:''}</div>
+    ${opt.timer===false? '<span class="top__sp"></span>' : `<button class="timer" ${A('go','session')} title="Session en cours">${SK.clock}<span data-timer>${mmss(S.elapsed)}</span></button>`}
+  </header>`;
+}
+function bar(main, skip, extra=''){
+  return `<footer class="bar">${extra}
+    ${skip? `<button class="btn btn--skip" ${A(skip[0], skip[1])}>${skip[2]||'Passer'}</button>`:''}
+    ${main? `<button class="btn btn--main" ${A(main[0], main[1])}>${main[2]}</button>`:''}
+  </footer>`;
+}
+function scale(action, cur, labels){
+  return `<div class="scale">${[1,2,3,4,5].map(n=>`<button class="${n===cur?'on':''} ${n<=cur?'fill':''}" ${A(action,n)} aria-label="${n}">${labels?labels[n-1]:n}</button>`).join('')}</div>`;
+}
+function segs(action, cur, opts){
+  return `<div class="chips chips--seg">${opts.map(o=>`<button class="chip ${o===cur?'chip--on':''}" ${A(action,o)}>${o}</button>`).join('')}</div>`;
+}
+function slider(i, cur){
+  const [l,r] = SLIDERS[i];
+  return `<div class="slider"><span class="slider__l">${l}</span>
+    <div class="slider__track">${[1,2,3,4,5].map(n=>`<button class="seg ${n===cur?'on':''}" ${A('sl', i+'|'+n)} aria-label="${l} ${n} ${r}"></button>`).join('')}</div>
+    <span class="slider__r">${r}</span></div>`;
+}
+
+/* Sélecteur en deux temps : familles d'abord, une seule famille dépliée à la fois */
+function selector(key, families, hint){
+  const st = sel(key);
+  const btns = families.map(f=>{
+    const on = st.fams.includes(f.k), open = st.open===f.k;
+    const n = st.picks.filter(p=>p.startsWith(f.k+'|')).length;
+    return `<button class="fam ${on?'fam--on':''} ${open?'fam--open':''}" ${A('fam', key+'|'+f.k)}>
+      <span class="fam__ico">${SK.famIcon(f.k)}</span><span class="fam__l">${f.l}</span>
+      ${on? `<span class="fam__n">${n? n+' précisé'+(n>1?'s':'') : (open?'préciser ↓':'sans plus')}</span>`:''}
+    </button>`;
+  });
+  const oi = families.findIndex(f=>f.k===st.open && st.fams.includes(f.k));
+  if(oi < 0) return `<div class="fams">${btns.join('')}</div><p class="hint">${hint}</p>`;
+  const of = families[oi];
+  // le détail s'ouvre juste sous la rangée de la famille touchée ; la flèche pointe vers sa colonne
+  const panel = `<div class="panel panel--${oi%2?'r':'l'}"><div class="panel__h">${of.l} · préciser <em>(facultatif)</em>
+      <button class="panel__close" ${A('close', key)}>OK</button></div>
+    <div class="chips">${of.items.map(it=>{const id=of.k+'|'+it; return `<button class="chip ${st.picks.includes(id)?'chip--on':''}" ${A('pick', key+'|'+id)}>${it}</button>`;}).join('')}</div></div>`;
+  btns.splice(Math.min(oi|1, btns.length-1)+1, 0, panel);
+  return `<div class="fams">${btns.join('')}</div>`;
+}
+
+/* ---------- Écrans ---------- */
+const SCREENS = {};
+
+SCREENS.home = () => {
+  const late = S.elapsed >= 45*60;
+  const live = `<button class="live" ${A('go','session')}>
+      <span class="live__k">${SK.kicker('Session en cours')}</span>
+      <span class="live__name">Livers Big Brussels</span>
+      <span class="live__meta">Bouche à 20:32 · <b>${late? 'pic à noter maintenant' : 'pic dans '+Math.ceil((45*60-S.elapsed)/60)+' min'}</b></span>
+      <span class="live__t" data-timer>${mmss(S.elapsed)}</span>
+    </button>`;
+  const cards = RECENTS.map(r=>`<button class="card" ${A('fiche', r.fiche||'')}>
+      <span class="card__name">${r.name}</span>
+      <span class="card__meta">${r.when} · « ${r.word} »</span>
+      <span class="card__foot">${SK.rating(r.note)} ${r.isley==='sent'? `<span class="badge badge--ok">Isley ✓</span>`:`<span class="badge badge--wait">Isley en attente</span>`}</span>
+    </button>`).join('');
+  return `<div class="scr scr--home">
+    <header class="top top--home"><div class="brand">${SK.brand}</div></header>
+    <main class="body">
+      ${SK.ornament||''}
+      ${live}
+      <h2 class="h">${SK.kicker('Dernières dégustations')}</h2>
+      <div class="cards">${cards}</div>
+    </main>
+    <footer class="bar bar--stack">
+      <button class="btn btn--ghost" ${A('blindstart')}>${SK.icoBlind} À l'aveugle (A/B)</button>
+      <button class="btn btn--main" ${A('go','contexte')}>${SK.icoPlus} Nouvelle dégustation</button>
+    </footer>
+  </div>`;
+};
+
+SCREENS.contexte = () => {
+  const c = S.ctx;
+  const list = HARVESTS.map(h=>`<button class="harv ${c.harvest===h.id?'harv--on':''}" ${A('harvest',h.id)}>
+      <span class="harv__radio"></span>
+      <span class="harv__txt"><span class="harv__name">${h.name}</span>
+      <span class="harv__meta">récoltée le ${h.cut.slice(8)}/${h.cut.slice(5,7)} · <b>${affinage(h)} j d'affinage</b></span></span>
+    </button>`).join('');
+  return `<div class="scr">${top(SK.step(0,'Contexte'),'mar. 29/12 · 20:28', {timer:false})}
+    <main class="body">
+      <h2 class="h">${SK.kicker('Quelle récolte ?')} <span class="req">obligatoire</span></h2>
+      <div class="harvs">${list}</div>
+      <p class="src">Récoltes lues dans Isley (Drying · Curing · Success)</p>
+      <h2 class="h">${SK.kicker('Méthode')}</h2>
+      ${segs('method', c.method, ['Joint','Vapo','Pipe','Bang','Autre'])}
+      <div class="row2">
+        <div><h2 class="h">${SK.kicker('Jours sans fumer')}</h2>
+          <div class="stepper"><button ${A('days',-1)}>−</button><b>${c.days}</b><button ${A('days',1)}>+</button></div></div>
+        <div><h2 class="h">${SK.kicker('Avec')}</h2>${segs('company', c.company, ['Seul','Accomp.'])}</div>
+      </div>
+      <details class="more"><summary>Plus : dose, noté par, date</summary>
+        <p class="hint">Dose (bouffées) · noté par : <b>moi</b> · date : maintenant. Tout est facultatif.</p></details>
+    </main>
+    ${bar(['go','aspectskip', SK.next('Commencer')], null)}
+  </div>`;
+};
+
+SCREENS.nose = () => {
+  const blind = S.noseCtx.mode==='blind';
+  const key = blind ? `blind-${S.noseCtx.sample}-${S.noseCtx.what}` : 'nose-'+S.pass;
+  const title = blind ? `Échantillon ${S.noseCtx.sample}` : SK.step(2,'Nez');
+  const sub = blind ? (S.noseCtx.what==='nez'?'Nez à cru · joint non allumé':'Bouche · premières bouffées') : 'Livers Big Brussels · 41 j';
+  const tabs = blind ? '' : `<div class="tabs">
+      <button class="tab ${S.pass==='bocal'?'tab--on':''}" ${A('pass','bocal')}>1 · Au bocal</button>
+      <button class="tab ${S.pass==='effrite'?'tab--on':''}" ${A('pass','effrite')}>2 · Effrité</button></div>`;
+  const next = blind ? ['blindback', null, SK.next('Retour aux passages')]
+    : S.pass==='bocal' ? ['pass','effrite', SK.next('Effrité')] : ['go','session', SK.next('Suivant')];
+  return `<div class="scr">${top(title, sub, {timer:!blind})}
+    <main class="body">
+      ${tabs}
+      <h2 class="h">${SK.kicker('Familles')} <span class="hint-i">plusieurs possibles</span></h2>
+      ${selector(key, AROMES, 'Touche une famille. Elle se déplie pour préciser — ou pas : « fruité, sans plus » suffit.')}
+      <h2 class="h">${SK.kicker('Intensité')}</h2>
+      ${scale('int', S.int[key]||0, SK.intLabels)}
+    </main>
+    ${bar(next, blind? null : ['skip', null])}
+  </div>`;
+};
+
+SCREENS.peak = () => {
+  const p = S.peak;
+  return `<div class="scr">${top(SK.step(5,'Effet · pic'),'≈ 45-60 min après la bouche')}
+    <main class="body">
+      <h2 class="h">${SK.kicker('Où es-tu ?')}</h2>
+      ${[0,1,2].map(i=>slider(i, p.sl[i])).join('')}
+      <h2 class="h">${SK.kicker('Puissance')}</h2>
+      ${scale('power', p.power, SK.powLabels)}
+      <h2 class="h">${SK.kicker('Ressentis')} <span class="hint-i">facultatif</span></h2>
+      ${selector('peak', RESSENTIS, 'Tête, corps, négatifs : coche la famille, précise si tu veux.')}
+    </main>
+    ${bar(['donepeak', null, SK.next('Enregistrer')], ['skippeak', null])}
+  </div>`;
+};
+
+function stepRows(){
+  const e = S.elapsed/60, f = S.filled;
+  const pic = f.pic ? ['done','fait']
+    : e < 40 ? ['later', `dans ${Math.ceil(45-e)} min`]
+    : e < 75 ? ['now', 'maintenant']
+    : ['late', `en retard (${Math.floor(e-45)} min) · encore utile`];
+  const fin = f.fin ? ['done','fait'] : e > 120 ? ['now','maintenant ou demain matin'] : ['later','fin d\u2019effet ou demain matin'];
+  const rows = [
+    ['Contexte','done','fait','contexte'], ['Aspect','done','fait',null], ['Nez','done','bocal + effrité','nose'],
+    ['Bouche','done','20:32 · départ du minuteur',null], ['Effet · montée','done','+16 min',null],
+    ['Effet · pic', pic[0], pic[1], 'peak'], ['Effet · fin', fin[0], fin[1], null],
+    ['Verdict', f.verdict?'done':'later', f.verdict?'fait':'à la fin', 'verdict']
+  ];
+  return rows;
+}
+SCREENS.session = () => {
+  const rows = stepRows();
+  const pic = rows[5];
+  const e = S.elapsed/60;
+  const banner = pic[1]==='now' ? `<div class="remind remind--now">${SK.bell} C'est l'heure du pic</div>`
+    : pic[1]==='late' ? `<div class="remind remind--late">Pic en retard — note-le quand même, ou passe.</div>`
+    : pic[1]==='later' ? `<div class="remind">Prochain rappel · pic à +45 min</div>` : '';
+  const main = !S.filled.pic ? ['go','peak', SK.next('Noter le pic')] : ['go','verdict', SK.next('Verdict')];
+  const done = rows.filter(r=>r[1]==='done').length;
+  return `<div class="scr">${top('Session en cours','Livers Big Brussels · mar. 29/12', {timer:false})}
+    <main class="body">
+      <div class="bigtimer"><span class="bigtimer__l">depuis la bouche</span><span class="bigtimer__t" data-timer>${mmss(S.elapsed)}</span>
+        ${SK.timeline ? SK.timeline(e) : ''}</div>
+      ${banner}
+      <div class="progress"><span style="width:${done/rows.length*100}%"></span></div>
+      <ol class="steps">${rows.map((r,i)=>`<li class="step step--${r[1]}">
+          <button ${r[3]? A('go', r[3]) : 'disabled'}><span class="step__dot">${r[1]==='done'?'✓':i+1}</span>
+          <span class="step__t">${r[0]}</span><span class="step__s">${r[2]}</span></button></li>`).join('')}</ol>
+      <p class="hint">Tu peux fermer le téléphone : tout est déjà enregistré. Rouvre l'app, tu reviens ici.</p>
+    </main>
+    ${bar(main, ['go','home','Plus tard'])}
+  </div>`;
+};
+
+SCREENS.verdict = () => {
+  const v = S.verdict;
+  return `<div class="scr">${top(SK.step(7,'Verdict'),'Livers Big Brussels')}
+    <main class="body">
+      <h2 class="h">${SK.kicker('Note globale')} <span class="req">pour Isley</span></h2>
+      <div class="notebig">${scale('note', v.note, SK.noteLabels)}</div>
+      <h2 class="h">${SK.kicker('Pour quand ?')}</h2>
+      ${segs('usage', v.usage, ['Journée','Fonctionnel','Soirée','Coucher'])}
+      <h2 class="h">${SK.kicker('Je la recultiverais')}</h2>
+      ${segs('again', v.again, ['Oui','Peut-être','Non'])}
+      <h2 class="h">${SK.kicker('Un mot')}</h2>
+      <input class="input" data-in="word" value="${esc(v.word)}" placeholder="ex. « bonbon gazeux »" maxlength="30">
+      <details class="more"><summary>Texte libre</summary><textarea class="input" rows="3" placeholder="Facultatif"></textarea></details>
+    </main>
+    ${bar(['send', null, v.note? SK.next('Valider · Isley') : SK.next('Valider')], ['go','session','Plus tard'])}
+  </div>`;
+};
+
+/* --- Fiche --- */
+function currentFiche(){
+  const f = JSON.parse(JSON.stringify(FICHE_MWHS));
+  Object.assign(f, {id:'current', title:'Livers Big Brussels', date:'mar. 29/12 · 20:28', aff:41, method:S.ctx.method, days:S.ctx.days, company:S.ctx.company});
+  const v = S.verdict;
+  f.note = v.note || 0; f.word = v.word || '—'; f.usage = v.usage || '—'; f.again = v.again || '—';
+  const famsOf = (key, fams) => { const st = sel(key); if(!st.fams.length) return null; const o={};
+    st.fams.forEach(k=>{ const fam=fams.find(x=>x.k===k); o[fam.l] = st.picks.filter(p=>p.startsWith(k+'|')).map(p=>p.split('|')[1]); }); return o; };
+  const b = famsOf('nose-bocal', AROMES), e = famsOf('nose-effrite', AROMES);
+  if(b) f.nez[0] = {pass:'Au bocal', int:S.int['nose-bocal']||0, fams:b};
+  if(e) f.nez[1] = {pass:'Effrité', int:S.int['nose-effrite']||0, fams:e};
+  if(S.peak.sl.some(Boolean)) f.effet.pic = S.peak.sl.map((x,i)=>x||FICHE_MWHS.effet.pic[i]);
+  if(S.peak.power) f.power.pic = S.peak.power;
+  const r = famsOf('peak', RESSENTIS); if(r) f.ress.pic = Object.entries(r).flatMap(([k,v])=>v.length?v:[k+' (sans plus)']);
+  f.isley = S.currentIsley || {st: f.note? 'sending' : 'none'};
+  return f;
+}
+function famList(fams){
+  return Object.entries(fams).map(([k,v])=>`<span class="tag"><b>${k}</b>${v.length?' · '+v.join(', '):' · sans plus'}</span>`).join('');
+}
+function chart(effet){
+  // 3 courbes sur montée / pic / fin (1 = pôle gauche, 5 = pôle droit)
+  const W=300,Hh=110, xs=[30,150,270], y=v=>12+(v-1)*(Hh-24)/4;
+  const lines = [0,1,2].map(i=>{ const pts=['montee','pic','fin'].map((m,j)=>`${xs[j]},${y(effet[m][i])}`).join(' ');
+    return `<polyline class="c c${i}" points="${pts}"/>` + ['montee','pic','fin'].map((m,j)=>`<circle class="c c${i}" cx="${xs[j]}" cy="${y(effet[m][i])}" r="4"/>`).join(''); }).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${Hh+22}" role="img" aria-label="Évolution des curseurs">
+    ${[1,2,3,4,5].map(v=>`<line class="grid" x1="20" x2="280" y1="${y(v)}" y2="${y(v)}"/>`).join('')}
+    ${lines}
+    ${['montée','pic','fin'].map((m,j)=>`<text x="${xs[j]}" y="${Hh+16}" text-anchor="middle">${m}</text>`).join('')}
+  </svg>
+  <div class="legend">${SLIDERS.map((s,i)=>`<span class="lg lg${i}">${s[0]} ↔ ${s[1]}</span>`).join('')}</div>`;
+}
+SCREENS.fiche = () => {
+  const f = S.fiche==='current' ? currentFiche() : FICHE_MWHS;
+  const is = f.isley;
+  const isley = is.st==='sent' ? `<div class="isley isley--ok"><span>${SK.icoOk} Envoyé à Isley · smoke report #${is.id}</span><small>Une correction mettra à jour ce même report.</small></div>`
+    : is.st==='sending' ? `<div class="isley isley--wait">Envoi à Isley…</div>`
+    : is.st==='pending' ? `<div class="isley isley--wait"><span>Isley injoignable · <b>en attente</b></span><small>La dégustation est enregistrée ; l'envoi sera rejoué.</small><button class="btn btn--small" ${A('retry')}>Réessayer</button></div>`
+    : `<div class="isley">Pas d'envoi à Isley : aucune note de verdict.</div>`;
+  return `<div class="scr">${top('Fiche', f.date, {timer:false})}
+    <main class="body body--fiche">
+      <section class="hero">
+        <div class="hero__name">${f.title}</div>
+        <div class="hero__meta">${f.aff} j d'affinage · ${f.method} · ${f.days} j sans fumer · ${f.company}</div>
+        <div class="hero__note">${f.note? SK.rating(f.note):'<span class="hint">sans note</span>'}<span class="hero__word">« ${esc(f.word)} »</span></div>
+        <div class="hero__tags"><span class="tag">${f.usage}</span><span class="tag">Recultiver : ${f.again}</span></div>
+      </section>
+      ${isley}
+      <section class="sec"><h3>${SK.kicker('Aspect')}</h3><div class="tags">${f.aspect.map(a=>`<span class="tag">${a}</span>`).join('')}</div>
+        <div class="kv"><span>Givre</span>${SK.rating(f.givre)}</div></section>
+      <section class="sec"><h3>${SK.kicker('Nez')}</h3>
+        ${f.nez.map(n=>`<div class="kv kv--col"><span>${n.pass} · intensité ${n.int||'—'}/5</span><div class="tags">${famList(n.fams)}</div></div>`).join('')}</section>
+      <section class="sec"><h3>${SK.kicker('Bouche')}</h3><div class="tags">${famList(f.bouche.fams)}</div>
+        <div class="kv"><span>Fidélité au nez</span>${SK.rating(f.bouche.fidel)}</div>
+        <div class="kv"><span>Texture</span><b>${f.bouche.texture}</b></div><div class="kv"><span>Persistance</span><b>${f.bouche.persist}</b></div>
+        <div class="kv"><span>Cendre</span><b>${f.bouche.cendre}</b></div></section>
+      <section class="sec"><h3>${SK.kicker('Effet')}</h3>${chart(f.effet)}
+        <div class="kv"><span>Puissance</span><b>montée ${f.power.montee} · pic ${f.power.pic} · fin ${f.power.fin}</b></div>
+        <div class="kv kv--col"><span>Ressentis au pic</span><div class="tags">${f.ress.pic.map(r=>`<span class="tag">${r}</span>`).join('')}</div></div>
+        <div class="kv"><span>Montée</span><b>${f.monteeT}</b></div><div class="kv"><span>Durée · descente</span><b>${f.duree} · ${f.descente}</b></div></section>
+    </main>
+    ${bar(['go','home', 'Accueil'], ['toast','La correction rouvre l\u2019étape ; le report Isley est mis à jour.','Corriger'])}
+  </div>`;
+};
+
+/* --- Aveugle --- */
+function cartonSvg(letter){
+  // carton de filtre déplié : bande avec plis en accordéon puis partie enroulée ; zone d'écriture au milieu
+  return `<svg class="carton" viewBox="0 0 320 128" role="img" aria-label="Carton déplié, initiale au milieu de la face intérieure">
+    <rect class="carton__paper" x="10" y="20" width="300" height="70" rx="3"/>
+    ${[40,62,84,106].map(x=>`<line class="carton__fold" x1="${x}" y1="20" x2="${x}" y2="90"/>`).join('')}
+    <text class="carton__cap" x="73" y="106" text-anchor="middle">plis</text><text class="carton__cap" x="73" y="120" text-anchor="middle">(côté bouche)</text>
+    <rect class="carton__zone" x="160" y="32" width="70" height="46" rx="4"/>
+    <text class="carton__ini" x="195" y="66" text-anchor="middle">${letter}</text>
+    <text class="carton__cap" x="195" y="106" text-anchor="middle">ici · au crayon</text><text class="carton__cap" x="195" y="120" text-anchor="middle">face intérieure</text>
+    <text class="carton__cap" x="290" y="14" text-anchor="end">s'enroule →</text>
+    <text class="carton__cap" x="14" y="14">bord : jamais</text>
+  </svg>`;
+}
+const ORDER = ['A','B','B','A'];
+SCREENS.blind = () => {
+  const b = S.blind, st = b.step;
+  const names = b.pick.map(id=>H(id).name);
+  const dots = `<div class="bsteps">${['Récoltes','Cartons','Mélange','Passages','Préférence','Révéler'].map((l,i)=>`<span class="${i<st?'done':''} ${i===st?'on':''}">${l}</span>`).join('')}</div>`;
+  let body='', main=null, skip=null;
+  if(st===0){
+    body = `<h2 class="h">${SK.kicker('Les deux récoltes')}</h2>
+      ${names.map((n,i)=>`<div class="pair"><span class="pair__ini">${b.ini[i]}</span><span class="pair__n">${n}</span><span class="pair__m">initiale à écrire</span></div>`).join('')}
+      <p class="hint">Deux joints identiques. L'app ne saura jamais lequel est lequel : le secret reste dans le carton.</p>`;
+    main = ['bstep',1, SK.next('Préparer les cartons')];
+  } else if(st===1){
+    const i = b.carton[0] ? 1 : 0;
+    body = `<h2 class="h">${SK.kicker('Carton '+(i+1)+'/2 · '+names[i])}</h2>
+      ${cartonSvg(b.ini[i])}
+      <ul class="rules"><li><b>Au milieu</b>, pas au bord : rien ne se lit par le trou du filtre.</li>
+        <li><b>Face intérieure</b> : celle qui finit dans la spirale.</li><li><b>Au crayon</b>, trait léger.</li></ul>`;
+    main = ['carton', i, SK.next(`« ${b.ini[i]} » écrit · rouler`)];
+  } else if(st===2){
+    body = `<div class="ritual">${SK.icoShuffle}<p><b>Mélange les deux joints les yeux fermés.</b></p>
+      <p>Puis écris <b class="ab">A</b> sur l'un et <b class="ab">B</b> sur l'autre, sur le papier, près du bout.</p></div>`;
+    main = ['bstep',3, SK.next('A et B écrits')];
+  } else if(st===3){
+    const cur = b.pass;
+    body = `<div class="abba">${ORDER.map((x,i)=>`<span class="${b.done[i]?'done':''} ${i===cur?'on':''}">${x}</span>`).join('')}</div>
+      <p class="hint center">Passage ${cur+1}/4 · une seule fiche par échantillon : le 2ᵉ passage complète ou corrige.</p>
+      <div class="pass2">
+        <button class="bigchoice" ${A('blindnose', ORDER[cur]+'|nez')}>${SK.icoNose}<b>Nez à cru</b><small>joint non allumé</small></button>
+        <button class="bigchoice" ${A('blindnose', ORDER[cur]+'|bouche')}>${SK.icoMouth}<b>Bouche</b><small>premières bouffées</small></button>
+      </div>`;
+    main = ['bpass', null, SK.next(cur<3 ? `Suivant : ${ORDER[cur+1]}` : 'Fin des passages')];
+    skip = ['bpass', null, 'Passer'];
+  } else if(st===4){
+    body = `<h2 class="h">${SK.kicker('Je préfère')}</h2>
+      <div class="pref">${['A','Égalité','B'].map(x=>`<button class="pref__b ${b.pref===x?'on':''}" ${A('pref',x)}>${x}</button>`).join('')}</div>`;
+    main = ['bstep',5, SK.next('Révéler')];
+  } else if(st===5){
+    body = `<div class="ritual">${SK.icoUnroll}<p><b>Déroule les cartons.</b></p><p>Quelle initiale porte le joint <b class="ab">A</b> ?</p></div>
+      <div class="pref">${b.ini.map((x,i)=>`<button class="pref__b ${b.a===i?'on':''}" ${A('reveal',i)}>A = ${x}</button>`).join('')}</div>
+      ${b.a!==null? `<p class="hint center">Donc B = ${b.ini[1-b.a]}</p>`:''}`;
+    main = b.a!==null ? ['go','confront', SK.next('Confronter')] : null;
+  }
+  return `<div class="scr">${top('À l\u2019aveugle', 'mer. 30/12 · MWHS #1 / Livers Big Brussels', {timer:false})}
+    <main class="body">${dots}${body}</main>${bar(main, skip)}</div>`;
+};
+SCREENS.confront = () => {
+  const b = S.blind, ai = b.a===null?0:b.a;
+  const col = (letter, idx) => { const n = H(b.pick[idx]).name, prev = idx===0? FICHE_MWHS : null;
+    const key = `blind-${letter}-nez`, st = sel(key);
+    const blindNez = st.fams.length ? st.fams.map(k=>AROMES.find(f=>f.k===k).l).join(', ') : (letter==='A'?'Sucré, Funk':'Fruité, Épicé & terre');
+    return `<div class="vs__col ${b.pref===letter?'vs__col--pref':''}">
+      <div class="vs__l">${letter}</div><div class="vs__n">${n}</div>
+      ${b.pref===letter?`<span class="badge badge--ok">préférée</span>`:''}
+      <div class="vs__h">En aveugle</div><div class="vs__v">Nez : ${blindNez}</div><div class="vs__v">Bouche : ${letter==='A'?'Crémeux':'Agrumes, poivre'}</div>
+      <div class="vs__h">Session normale</div>
+      <div class="vs__v">${prev? '28/12 · '+SK.rating(prev.note) : '29/12 · '+SK.rating(4)}</div>
+      <div class="vs__v">Aspect : ${prev? 'compacte, givrée' : 'aérée, pistils orange'}</div>
+      <div class="vs__v">Nez : ${prev? 'Sucré, Funk' : 'Fruité, Végétal'}</div>
+    </div>`; };
+  return `<div class="scr">${top('Confrontation','à l\u2019aveugle · 30/12', {timer:false})}
+    <main class="body"><div class="vs">${col('A', ai)}${col('B', 1-ai)}</div>
+      <p class="hint">Rien n'est envoyé à Isley pour une session à l'aveugle.</p></main>
+    ${bar(['go','home','Terminer'], null)}</div>`;
+};
+
+/* ---------- Rendu & interactions ---------- */
+function render(keepScroll){
+  const body = $('#screen .body'); const y = keepScroll && body ? body.scrollTop : 0;
+  $('#screen').innerHTML = SCREENS[S.screen]();
+  const nb = $('#screen .body'); if(nb) nb.scrollTop = y;
+  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on', a.dataset.nav===S.screen));
+}
+function go(s){ if(s!==S.screen){ S.prev.push(S.screen); S.screen=s; } render(false); }
+function toast(msg, btn){
+  const t = $('#toast'); t.innerHTML = `<span>${msg}</span>${btn?`<button ${A(btn[0],btn[1])}>${btn[2]}</button>`:''}`;
+  t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('show'), btn?6000:2600);
+}
+function toggle(arr, v){ const i = arr.indexOf(v); i<0 ? arr.push(v) : arr.splice(i,1); }
+
+const ACT = {
+  go: v => go(v), back: () => { S.screen = S.prev.pop() || 'home'; render(false); },
+  fiche: v => { if(!v) return toast('Fiche maquettée : MWHS #1'); S.fiche=v; go('fiche'); },
+  harvest: v => { S.ctx.harvest=v; render(true); },
+  method: v => { S.ctx.method=v; render(true); }, company: v => { S.ctx.company=v; render(true); },
+  days: v => { S.ctx.days=Math.max(0,S.ctx.days+(+v)); render(true); },
+  aspectskip: () => { S.noseCtx.mode='normal'; S.pass='bocal'; go('nose'); toast('Aspect : même sélecteur à cases (20 choix) — maquetté dans la fiche'); },
+  pass: v => { S.pass=v; render(false); },
+  fam: v => { const [k,f]=v.split('|'); const st=sel(k);
+    if(!st.fams.includes(f)){ st.fams.push(f); st.open=f; }
+    else if(st.open!==f){ st.open=f; }
+    else { toggle(st.fams,f); st.picks=st.picks.filter(p=>!p.startsWith(f+'|')); st.open=null; }
+    render(true); },
+  close: v => { sel(v).open=null; render(true); },
+  pick: v => { const [k,...rest]=v.split('|'); toggle(sel(k).picks, rest.join('|')); render(true); },
+  int: v => { const k = S.noseCtx.mode==='blind' ? `blind-${S.noseCtx.sample}-${S.noseCtx.what}` : 'nose-'+S.pass; S.int[k]=+v; render(true); },
+  skip: () => { go('session'); toast('Étape passée — tu peux y revenir depuis la session'); },
+  sl: v => { const [i,n]=v.split('|'); S.peak.sl[+i]=+n; render(true); },
+  power: v => { S.peak.power=+v; render(true); },
+  donepeak: () => { S.filled.pic=true; go('session'); toast('Pic enregistré'); },
+  skippeak: () => { go('session'); toast('Pic passé — encore modifiable'); },
+  note: v => { S.verdict.note=+v; render(true); }, usage: v => { S.verdict.usage=v; render(true); }, again: v => { S.verdict.again=v; render(true); },
+  send: () => { S.filled.verdict=true; S.fiche='current';
+    if(!S.verdict.note){ S.currentIsley={st:'none'}; go('fiche'); return; }
+    S.currentIsley = {st:'sending'}; go('fiche');
+    setTimeout(()=>{ S.currentIsley = S.isleyDown ? {st:'pending'} : {st:'sent', id:231}; if(S.screen==='fiche') render(true); }, 1200); },
+  retry: () => { if(S.fiche!=='current') return toast('Démo : la fiche MWHS est déjà envoyée');
+    S.currentIsley={st:'sending'}; render(true);
+    setTimeout(()=>{ S.currentIsley = S.isleyDown ? {st:'pending'} : {st:'sent', id:231}; render(true); if(S.isleyDown) toast('Toujours injoignable — nouvel essai automatique dans 10 min'); }, 1000); },
+  toast: v => toast(v),
+  blindstart: () => { S.blind.step=0; go('blind'); },
+  bstep: v => { S.blind.step=+v; render(false); },
+  carton: v => { S.blind.carton[+v]=true; if(+v===1 || S.blind.carton[1]) S.blind.step=2; render(false); },
+  blindnose: v => { const [s,w]=v.split('|'); S.noseCtx={mode:'blind', sample:s, what:w}; go('nose'); },
+  blindback: () => { S.screen='blind'; S.prev.pop(); render(false); },
+  bpass: () => { const b=S.blind; b.done[b.pass]=true; if(b.pass<3) b.pass++; else b.step=4; render(false); },
+  pref: v => { S.blind.pref=v; render(true); }, reveal: v => { S.blind.a=+v; render(true); },
+  advance: () => { S.elapsed += 5*60; tick(true); render(true); },
+  isley: () => { S.isleyDown=!S.isleyDown; $('[data-a="isley"]').classList.toggle('on', S.isleyDown); toast(S.isleyDown?'Isley simulé injoignable':'Isley de retour'); },
+  nav: () => { S.nav=!S.nav; document.body.classList.toggle('nav-open', S.nav); },
+  navgo: v => { S.nav=false; document.body.classList.remove('nav-open');
+    if(v==='nose') S.noseCtx.mode='normal'; if(v==='fiche') S.fiche='mwhs'; if(v==='blind') S.blind.step=1; go(v); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if(!el || el.disabled) return;
+  const f = ACT[el.dataset.a]; if(f){ e.preventDefault(); f(el.dataset.v); }
+});
+document.addEventListener('input', e => { if(e.target.dataset.in==='word') S.verdict.word = e.target.value; });
+
+/* Minuteur : tourne en vrai ; rappel au passage de +45 min */
+function tick(silent){
+  document.querySelectorAll('[data-timer]').forEach(n=>n.textContent = mmss(S.elapsed));
+  if(!S.notified && S.elapsed >= 45*60 && !S.filled.pic){
+    S.notified = true;
+    if(S.screen==='session' || S.screen==='home') render(true);
+    toast(`${SK.bell} +45 min · c'est l'heure du pic`, ['go','peak','Noter']);
+  }
+}
+setInterval(()=>{ S.elapsed++; tick(); }, 1000);
+
+/* Navigation de démonstration (hors téléphone sur ordinateur) */
+const NAV = [['home','Accueil'],['contexte','Contexte'],['nose','Nez'],['peak','Effet · pic'],['session','Session en cours'],['verdict','Verdict'],['blind','Aveugle · carton'],['fiche','Fiche finale']];
+$('#nav-list').innerHTML = NAV.map(([k,l])=>`<button data-a="navgo" data-v="${k}" data-nav="${k}">${l}</button>`).join('');
+render(false);
+/* Lien direct vers un écran : index.html renvoie vers da-x.html#peak ; « #nose:fam=nose-bocal|fruite » rejoue des gestes */
+(function(){ const h = decodeURIComponent(location.hash.slice(1)); if(!h) return;
+  const [scr, acts] = h.split(':'); if(SCREENS[scr]) ACT.navgo(scr);
+  (acts||'').split(',').filter(Boolean).forEach(x=>{ const i=x.indexOf('='); const a=i<0?x:x.slice(0,i), v=i<0?undefined:x.slice(i+1); if(ACT[a]) ACT[a](v); });
+})();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dégustation — maquettes</title>
+<style>
+  :root{--bg:#f6f3ee; --ink:#231d1a; --dim:#76695f; --line:#d9cfc2; --accent:#6e1f2f; --ok:#4f7a4a; --wait:#b5701b; --blind:#3f5f8a;
+    --sans:-apple-system,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif; --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;}
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.5; padding:40px 20px 60px;}
+  .wrap{max-width:1080px; margin:0 auto;}
+  h1{font-family:var(--serif); font-weight:400; font-size:40px; font-style:italic; color:var(--accent);}
+  h2{font-family:var(--serif); font-weight:400; font-size:24px; margin:40px 0 6px;}
+  .lead{color:var(--dim); max-width:760px; margin-top:6px;}
+  .note{font-size:13px; color:var(--dim); margin-top:6px;}
+  .map{background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:14px; overflow-x:auto;}
+  .map svg{display:block; min-width:1000px; width:100%; height:auto;}
+  .map .n rect{fill:#fff; stroke:var(--line); stroke-width:1.2;}
+  .map .n.k rect{stroke:var(--accent); stroke-width:1.8;}
+  .map .n.b rect{stroke:var(--blind);}
+  .map .n.b.k rect{stroke:var(--blind); stroke-width:1.8;}
+  .map .n.t rect{fill:#faf6ef; stroke-dasharray:4 3;}
+  .map a .n:hover rect{fill:#f6ecec;}
+  .map text{font:13px var(--sans); fill:var(--ink);}
+  .map text.s{font-size:10.5px; fill:var(--dim);}
+  .map .ar{stroke:#9c8f84; stroke-width:1.4; fill:none; marker-end:url(#m);}
+  .map .ar.d{stroke-dasharray:4 4;}
+  .map .lane{font:600 11px var(--sans); letter-spacing:.14em; text-transform:uppercase;}
+  .legend{display:flex; flex-wrap:wrap; gap:16px; font-size:13px; color:var(--dim); margin-top:10px;}
+  .legend i{display:inline-block; width:22px; height:12px; border-radius:3px; border:1.8px solid var(--accent); vertical-align:-1px; margin-right:6px; background:#fff;}
+  .legend i.t{border:1.2px dashed var(--line);} .legend i.b{border-color:var(--blind);}
+  .open{display:flex; align-items:center; gap:8px; margin-top:12px; font-size:14px; flex-wrap:wrap;}
+  .open button{font:inherit; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer;}
+  .open button.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:14px;}
+  .card{display:block; text-decoration:none; color:inherit; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#fff; transition:transform .15s;}
+  .card:hover{transform:translateY(-3px);}
+  .card__sw{height:120px; display:flex; align-items:center; justify-content:center; font-size:30px;}
+  .card__b{padding:16px 18px 18px;}
+  .card__n{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--dim);}
+  .card__t{font-size:20px; font-weight:600; margin:2px 0 8px;}
+  .card dl{font-size:14px;} .card dt{font-weight:600; margin-top:6px;} .card dd{color:var(--dim);}
+  .s1{background:#f4eee1; color:#6e1f2f; font-family:var(--serif); font-style:italic; border-bottom:1px solid #a8823a;}
+  .s1 span{border:1px solid #a8823a; outline:1px solid #a8823a; outline-offset:3px; padding:8px 18px;}
+  .s2{background:#1c1222; color:#f0b860; font-family:ui-monospace,monospace; font-weight:700; letter-spacing:.05em; text-shadow:0 3px 0 #000;}
+  .s2 span{background:#e8d8a6; color:#2a1610; border:4px solid #120a06; box-shadow:0 5px 0 #c8b08a; padding:6px 14px; text-shadow:none;}
+  .s3{background:#07090a; color:#7cf5c4; font-family:ui-monospace,Menlo,monospace; letter-spacing:.28em; text-shadow:0 0 16px rgba(124,245,196,.5);
+    background-image:linear-gradient(#1f2a2a 1px,transparent 1px),linear-gradient(90deg,#1f2a2a 1px,transparent 1px); background-size:20px 20px;}
+  ul.rules{margin:8px 0 0 18px; color:var(--dim); font-size:14.5px;} ul.rules li{margin:3px 0;}
+  a{color:var(--accent);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Dégustation guidée — maquettes</h1>
+  <p class="lead">Une récolte se déguste comme un vin : contexte, aspect, nez, bouche, puis l'effet à trois moments et un verdict.
+    Le téléphone se tient d'une main, pendant la session ; la saisie s'étale sur une à deux heures, voire jusqu'au lendemain.
+    Trois directions artistiques, un seul parcours. L'orchestration complète est dans <a href="parcours.md">parcours.md</a>.</p>
+
+  <h2>L'enchaînement des écrans</h2>
+  <p class="note">Cliquer sur un écran encadré l'ouvre directement dans la direction choisie.</p>
+  <div class="open">Ouvrir dans :
+    <button data-da="da-1-carnet-de-cave.html" class="on">1 · Carnet de cave</button>
+    <button data-da="da-2-bocal-pixel.html">2 · Bocal pixel</button>
+    <button data-da="da-3-labo-de-nuit.html">3 · Labo de nuit</button>
+  </div>
+  <div class="map"><svg id="map" viewBox="0 0 1040 470" role="img" aria-label="Carte du parcours"></svg></div>
+  <div class="legend"><span><i></i>écran maquetté</span><span><i class="t"></i>même composant, non maquetté à part</span><span><i class="b"></i>parcours à l'aveugle</span>
+    <span>— — retour possible à tout moment</span></div>
+  <ul class="rules">
+    <li>Le minuteur démarre à la <b>bouche</b> ; rappels à +15 et +45 min. L'écran <b>Session en cours</b> est le point de retour : on y arrive en rouvrant l'app.</li>
+    <li>Chaque étape a un bouton <b>Passer</b> ; seules la récolte et la date sont obligatoires.</li>
+    <li>À l'aveugle : uniquement le joint, pas d'aspect ni d'effet. L'app ne connaît pas la correspondance A/B : le secret est dans le carton.</li>
+  </ul>
+
+  <h2>Trois directions</h2>
+  <div class="cards">
+    <a class="card" href="da-1-carnet-de-cave.html"><div class="card__sw s1"><span>Dégustation</span></div><div class="card__b">
+      <div class="card__n">Direction 1</div><div class="card__t">Carnet de cave</div>
+      <dl><dt>Ambiance</dt><dd>Papier crème, encre bordeaux, filets dorés, chiffres romains : le carnet du sommelier.</dd>
+      <dt>Sert bien</dt><dd>Le « comme un vin » ; une fiche finale qu'on a envie de relire et de garder.</dd>
+      <dt>Risque</dt><dd>Fond clair éblouissant le soir, typographie fine moins lisible quand on est haut.</dd></dl></div></a>
+    <a class="card" href="da-2-bocal-pixel.html"><div class="card__sw s2"><span>DÉGUST'</span></div><div class="card__b">
+      <div class="card__n">Direction 2</div><div class="card__t">Bocal pixel</div>
+      <dl><dt>Ambiance</dt><dd>Cousin de PixelStash : nuit violette, étiquettes kraft, boutons qui s'enfoncent, icônes pixel.</dd>
+      <dt>Sert bien</dt><dd>Les très grosses cibles, le côté jeu (le minuteur devient une barre de progression), la famille avec PixelStash.</dd>
+      <dt>Risque</dt><dd>Peut sembler gadget pour un outil d'analyse ; densité réduite sur la fiche finale.</dd></dl></div></a>
+    <a class="card" href="da-3-labo-de-nuit.html"><div class="card__sw s3">DÉGUSTATION</div><div class="card__b">
+      <div class="card__n">Direction 3</div><div class="card__t">Labo de nuit</div>
+      <dl><dt>Ambiance</dt><dd>Instrument de mesure sombre : phosphore menthe, chasse fixe, jauges, graduations.</dd>
+      <dt>Sert bien</dt><dd>L'usage du soir (peu de lumière), les comparaisons et les données ; le « spectre » des arômes.</dd>
+      <dt>Risque</dt><dd>Froid, clinique : on mesure plus qu'on ne savoure.</dd></dl></div></a>
+  </div>
+  <p class="note" style="margin-top:20px">Maquettes autonomes (HTML/CSS/JS, aucune ressource réseau). Données fictives ; rien n'est envoyé.
+    Sur ordinateur, un panneau à gauche permet de sauter d'écran, d'avancer le minuteur de 5 min et de simuler Isley injoignable.</p>
+</div>
+<script>
+(function(){
+  // [id, x, y, titre, sous-titre, écran de maquette (hash) ou null, classes]
+  const W = 112, Hn = 50;
+  const N = [
+    ['home', 20, 60, 'Accueil', 'sessions récentes', 'home', 'k'],
+    ['ctx', 150, 60, 'Contexte', 'récolte + affinage', 'contexte', 'k'],
+    ['asp', 280, 60, 'Aspect', 'au bocal', null, 't'],
+    ['nez', 410, 60, 'Nez', 'bocal puis effrité', 'nose', 'k'],
+    ['bou', 540, 60, 'Bouche', '⏱ démarre', null, 't'],
+    ['ses', 670, 60, 'Session', 'en cours', 'session', 'k'],
+    ['ver', 800, 60, 'Verdict', 'note → Isley', 'verdict', 'k'],
+    ['fic', 920, 60, 'Fiche', 'dégustation', 'fiche', 'k'],
+    ['mon', 500, 180, 'Montée', '+15 min', null, 't'],
+    ['pic', 630, 180, 'Pic', '+45 min', 'peak', 'k'],
+    ['fin', 760, 180, 'Fin', 'ou lendemain', null, 't'],
+    ['isl', 920, 180, 'Isley', 'envoyé / en attente', 'fiche', 't'],
+    ['b1', 150, 330, 'Récoltes', 'déclarer M et L', 'blind:bstep=0', 'b'],
+    ['b2', 280, 330, 'Cartons', 'initiale dedans', 'blind', 'b k'],
+    ['b3', 410, 330, 'Mélange', 'yeux fermés → A/B', 'blind:bstep=2', 'b'],
+    ['b4', 540, 330, 'Passages', 'A · B · B · A', 'blind:bstep=3', 'b'],
+    ['b5', 670, 330, 'Préférence', 'A / égalité / B', 'blind:bstep=4', 'b'],
+    ['b6', 800, 330, 'Révéler', '« A = … »', 'blind:bstep=5', 'b'],
+    ['b7', 920, 330, 'Confrontation', 'côte à côte', 'confront', 'b'],
+    ['bn', 540, 420, 'Nez à cru · bouche', 'par passage', 'nose:blindnose=A|nez', 'b t']
+  ];
+  const P = Object.fromEntries(N.map(n=>[n[0], n]));
+  const c = (id, side) => { const n=P[id], x=n[1], y=n[2];
+    return side==='r'?[x+W,y+Hn/2]:side==='l'?[x,y+Hn/2]:side==='b'?[x+W/2,y+Hn]:[x+W/2,y]; };
+  const line = (a,b,cls='') => { const [x1,y1]=a,[x2,y2]=b; return `<path class="ar ${cls}" d="M${x1} ${y1} L${x2} ${y2}"/>`; };
+  const curve = (a,b,cls='') => { const [x1,y1]=a,[x2,y2]=b, my=(y1+y2)/2; return `<path class="ar ${cls}" d="M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}"/>`; };
+  let s = `<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9c8f84"/></marker></defs>
+    <text class="lane" x="20" y="34" fill="#6e1f2f">Parcours normal · une récolte</text>
+    <text class="lane" x="170" y="304" fill="#3f5f8a">À l'aveugle · deux récoltes · usage secondaire</text>`;
+  [['home','ctx'],['ctx','asp'],['asp','nez'],['nez','bou'],['bou','ses'],['ses','ver'],['ver','fic'],
+   ['b1','b2'],['b2','b3'],['b3','b4'],['b4','b5'],['b5','b6'],['b6','b7']].forEach(([a,b])=>s+=line(c(a,'r'),c(b,'l')));
+  s += curve(c('ses','b'), c('mon','t'), 'd') + line(c('ses','b'), c('pic','t'), 'd') + curve(c('ses','b'), c('fin','t'), 'd');
+  s += line(c('fic','b'), c('isl','t'));
+  s += curve(c('home','b'), c('b1','l'));
+  s += line(c('b4','b'), c('bn','t'), 'd');
+  s += `<text class="s" x="440" y="160">rappels, puis retour à la session</text>`;
+  s += `<text class="s" x="636" y="404">×4 passages</text>`;
+  N.forEach(([id,x,y,t,sub,hash,cls])=>{
+    const g = `<g class="n ${cls}"><rect x="${x}" y="${y}" width="${W}" height="${Hn}" rx="9"/>
+      <text x="${x+W/2}" y="${y+21}" text-anchor="middle">${t}</text><text class="s" x="${x+W/2}" y="${y+38}" text-anchor="middle">${sub}</text></g>`;
+    s += hash ? `<a data-hash="${hash}" href="#">${g}</a>` : g;
+  });
+  const svg = document.getElementById('map'); svg.innerHTML = s;
+  let da = 'da-1-carnet-de-cave.html';
+  const upd = () => svg.querySelectorAll('a[data-hash]').forEach(a=>a.setAttribute('href', da+'#'+a.dataset.hash));
+  document.querySelectorAll('[data-da]').forEach(b=>b.addEventListener('click',()=>{ da=b.dataset.da;
+    document.querySelectorAll('[data-da]').forEach(x=>x.classList.toggle('on', x===b)); upd(); }));
+  upd();
+})();
+</script>
+</body>
+</html>
