@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>judgeWeed — tour 2 · neuf écrans d'accueil</title>
+<style>
+/* ================= Page de présentation ================= */
+*{box-sizing:border-box; margin:0; padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{background:#ecebe7; color:#1f2321; font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif; line-height:1.45; padding:40px 16px 80px;}
+.intro{max-width:1220px; margin:0 auto 36px;}
+.intro h1{font-size:30px; font-weight:650; letter-spacing:-.01em;}
+.intro p{color:#55605a; font-size:16px; max-width:780px; margin-top:6px;}
+.grid{display:grid; grid-template-columns:repeat(3, 380px); gap:56px 40px; justify-content:center;}
+@media (max-width:1250px){ .grid{grid-template-columns:repeat(2,380px);} }
+@media (max-width:860px){ .grid{grid-template-columns:380px;} }
+@media (max-width:400px){ body{padding:24px 0 60px;} .intro{padding:0 14px;} .grid{grid-template-columns:100%; justify-items:center;} .slot{zoom:.92;} }
+.cap{width:380px; margin-bottom:14px; padding:0 4px;}
+.cap b{display:flex; align-items:baseline; gap:10px; font-size:19px; font-weight:650;}
+.cap b i{font-style:normal; font-size:15px; color:#7a847e; font-weight:600;}
+.cap span{display:block; font-size:15px; color:#58625c; margin-top:3px;}
+.slot{width:380px; height:800px;}
+.frame{width:380px; height:800px; border-radius:54px; background:#16181a; padding:10px; cursor:zoom-in;
+  box-shadow:0 1px 0 #3a3d40 inset, 0 24px 50px -20px rgba(0,0,0,.35); transform-origin:center center; transition:transform .25s ease;}
+.frame.open{position:fixed; left:50%; top:50%; z-index:20; cursor:zoom-out; transition:none;}
+.veil{position:fixed; inset:0; background:rgba(20,22,21,.72); z-index:10; display:none;}
+body.zoomed .veil{display:block;} body.zoomed{overflow:hidden;}
+
+/* ================= Socle commun aux écrans ================= */
+.screen{position:relative; width:360px; height:780px; border-radius:44px; overflow:hidden; display:flex; flex-direction:column; isolation:isolate;}
+.screen button{font:inherit; color:inherit; background:none; border:0; text-align:left; cursor:pointer;}
+.sb{height:46px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:6px 30px 0 34px; font-size:15px; font-weight:600; position:relative; z-index:2;}
+.sb svg{display:block}
+.scroll{flex:1; overflow-y:auto; position:relative; z-index:1; scrollbar-width:none;}
+.scroll::-webkit-scrollbar{display:none}
+.acts{flex:none; position:relative; z-index:2; padding:12px 20px 30px; display:flex; flex-direction:column; gap:10px;}
+.btn{min-height:54px; display:flex; align-items:center; justify-content:center; gap:10px; font-weight:600; font-size:17px; text-align:center!important;}
+.btn svg{width:20px; height:20px; flex:none}
+.bg{position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+.stars{position:relative; display:inline-flex; vertical-align:middle; line-height:0;}
+.stars svg{flex:none; display:block; margin-right:2px;}
+.st-off{display:flex; fill:var(--off);} .st-on{position:absolute; left:0; top:0; display:flex; overflow:hidden; fill:var(--on);}
+.tnum{font-variant-numeric:tabular-nums;}
+.ring circle{fill:none;} .ring .rp{transition:stroke-dashoffset .9s linear; transform:rotate(-90deg); transform-origin:50% 50%;}
+
+/* ---------- 1 · Planche botanique ---------- */
+.d1{background:#f8f9f6; color:#1e2b23; font-family:"Avenir Next",-apple-system,"Segoe UI",sans-serif;}
+.d1 .bot{position:absolute; right:-70px; top:10px; width:270px; height:300px; color:#2d5a43; opacity:.20; transform:rotate(18deg);}
+.d1 .hd{padding:14px 24px 22px;}
+.d1 .brand{font-size:15px; font-weight:600; letter-spacing:.04em; color:#2d5a43;}
+.d1 h1{font-size:32px; font-weight:600; margin-top:18px; letter-spacing:-.01em;}
+.d1 .date{font-size:15px; color:#5d6b62;}
+.d1 .live{margin:0 20px; display:block; width:calc(100% - 40px); background:#fff; border:1px solid #dfe5de; border-radius:14px; padding:16px 18px;}
+.d1 .k{font-size:13px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:#2d5a43;}
+.d1 .live .row{display:flex; justify-content:space-between; align-items:flex-end; margin-top:6px;}
+.d1 .live .n{font-size:19px; font-weight:600;}
+.d1 .live .m{font-size:15px; color:#5d6b62; margin-top:2px;}
+.d1 .live .t{font-size:30px; font-weight:500; color:#2d5a43;}
+.d1 .bar{height:4px; background:#e7ece6; border-radius:4px; margin-top:12px; overflow:hidden;} .d1 .bar i{display:block; height:100%; background:#2d5a43; border-radius:4px;}
+.d1 h2{margin:26px 24px 10px;}
+.d1 .card{display:block; width:calc(100% - 40px); margin:0 20px 10px; background:#fff; border:1px solid #dfe5de; border-radius:14px; padding:15px 18px;}
+.d1 .card .n{font-size:17px; font-weight:600;}
+.d1 .card .m{font-size:15px; color:#5d6b62;}
+.d1 .card .r{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:15px; font-weight:600;}
+.d1 .card .ar{font-size:15px; color:#3c4a41; margin-top:6px;}
+.d1 .card .ar i{display:inline-block; width:6px; height:6px; border-radius:50%; background:#8aa894; margin:0 7px 2px;}
+.d1 .bdg{margin-left:auto; font-size:13px; font-weight:600; padding:3px 9px; border-radius:20px;}
+.d1 .ok{background:#e6f0e9; color:#2d5a43;} .d1 .wait{background:#f6ecd9; color:#8a5a12;}
+.d1 .btn{border-radius:14px;} .d1 .p{background:#2d5a43; color:#fff;} .d1 .s{border:1.5px solid #c9d4cb; color:#2d5a43; background:#fff;}
+
+/* ---------- 2 · Fiche verte ---------- */
+.d2{background:#fff; color:#17241d; font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;}
+.d2 .band{position:absolute; left:0; right:0; top:0; height:300px; background:#e9f4ee;}
+.d2 .hd{padding:10px 22px 18px; display:flex; justify-content:space-between; align-items:center;}
+.d2 .brand{font-size:20px; font-weight:800; color:#0b6e4f; letter-spacing:-.01em;}
+.d2 .av{width:44px; height:44px; border-radius:50%; background:#0b6e4f; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px;}
+.d2 h1{font-size:27px; font-weight:750; padding:0 22px; letter-spacing:-.01em;}
+.d2 .sub{font-size:15px; color:#4a5a52; padding:2px 22px 16px;}
+.d2 .live{display:block; width:calc(100% - 36px); margin:0 18px; background:#fff; border-radius:18px; padding:16px; box-shadow:0 6px 20px -8px rgba(11,60,40,.25);}
+.d2 .pill{display:inline-flex; align-items:center; gap:6px; background:#0b6e4f; color:#fff; font-size:13px; font-weight:700; padding:4px 10px; border-radius:20px;}
+.d2 .pill i{width:7px; height:7px; border-radius:50%; background:#7ee2b8;}
+.d2 .live .row{display:flex; justify-content:space-between; align-items:center; margin-top:10px;}
+.d2 .live .n{font-size:18px; font-weight:700;} .d2 .live .m{font-size:15px; color:#4a5a52;}
+.d2 .live .t{font-size:26px; font-weight:700; color:#0b6e4f;}
+.d2 h2{font-size:19px; font-weight:750; margin:26px 22px 12px;}
+.d2 .card{display:block; width:calc(100% - 36px); margin:0 18px 12px; border:1px solid #e3e9e5; border-radius:18px; padding:16px;}
+.d2 .card .top{display:flex; justify-content:space-between; gap:10px;}
+.d2 .card .n{font-size:17px; font-weight:700;} .d2 .card .m{font-size:15px; color:#4a5a52;}
+.d2 .card .note{text-align:right; flex:none;} .d2 .card .note b{display:block; font-size:22px; font-weight:800; line-height:1.1;}
+.d2 .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;}
+.d2 .chip{display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:600; padding:6px 11px; border-radius:20px; background:var(--c2); color:#1f2a24;}
+.d2 .chip i{width:9px; height:9px; border-radius:50%; background:var(--c);}
+.d2 .is{font-size:14px; color:#4a5a52; margin-top:10px;} .d2 .is b{color:#0b6e4f;} .d2 .is b.w{color:#8a5a12;}
+.d2 .btn{border-radius:30px;} .d2 .p{background:#0b6e4f; color:#fff;} .d2 .s{border:1.5px solid #0b6e4f; color:#0b6e4f;}
+
+/* ---------- 3 · Blanc ---------- */
+.d3{background:#fff; color:#111; font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;}
+.d3 .big{position:absolute; right:-150px; bottom:40px; width:470px; height:470px; color:#000; opacity:.05;}
+.d3 .hd{padding:16px 26px 8px; font-size:16px; font-weight:500; letter-spacing:.02em;}
+.d3 .lbl{font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#6e6e6e; margin:26px 26px 6px;}
+.d3 .live{display:block; width:100%; padding:0 26px 22px; border-bottom:1px solid #e8e8e8;}
+.d3 .live .n{font-size:22px; font-weight:500;}
+.d3 .live .t{font-size:68px; font-weight:200; letter-spacing:-.02em; line-height:1.05; margin-top:6px;}
+.d3 .live .m{font-size:15px; color:#555;}
+.d3 .row{display:block; width:100%; padding:16px 26px; border-bottom:1px solid #e8e8e8;}
+.d3 .row .l1{display:flex; justify-content:space-between; align-items:baseline; gap:12px;}
+.d3 .row .n{font-size:17px; font-weight:500;} .d3 .row .d{font-size:15px; color:#6e6e6e; flex:none;}
+.d3 .row .l2{display:flex; align-items:center; gap:10px; margin-top:6px; font-size:15px; color:#555;}
+.d3 .row .is{font-size:14px; color:#6e6e6e; margin-top:4px;}
+.d3 .btn{border-radius:4px;} .d3 .p{background:#111; color:#fff;} .d3 .s{color:#111; min-height:44px; text-decoration:underline; text-underline-offset:4px; font-weight:500;}
+
+/* ---------- 4 · Douceur ---------- */
+.d4{background:#f4f2ed; color:#2d3832; font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",sans-serif;}
+.d4 .dots{position:absolute; left:0; right:0; top:0; height:360px; background-image:radial-gradient(circle, rgba(74,110,86,.16) 1.6px, transparent 2px); background-size:20px 20px;
+  -webkit-mask-image:linear-gradient(#000 0%, transparent 100%); mask-image:linear-gradient(#000 0%, transparent 100%);}
+.d4 .hd{padding:12px 24px 18px;}
+.d4 .hd small{font-size:15px; color:#66736b; font-weight:500;}
+.d4 h1{font-size:30px; font-weight:700; margin-top:2px;}
+.d4 .live{display:flex; gap:16px; align-items:center; width:calc(100% - 32px); margin:0 16px; background:#dbe7d6; border-radius:28px; padding:16px;}
+.d4 .ringw{position:relative; width:96px; height:96px; flex:none;}
+.d4 .ringw>span{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:20px; font-weight:700;}
+.d4 .ringw>span small{font-size:13px; font-weight:600; color:#4c6455;}
+.d4 .live .k{font-size:14px; font-weight:600; color:#3f6b52;}
+.d4 .live .n{font-size:18px; font-weight:700; line-height:1.25;}
+.d4 .live .go{display:inline-block; margin-top:8px; background:#fff; border-radius:20px; padding:6px 12px; font-size:15px; font-weight:600; color:#3f6b52;}
+.d4 h2{font-size:18px; font-weight:700; margin:24px 24px 10px;}
+.d4 .card{display:block; width:calc(100% - 32px); margin:0 16px 12px; background:#fff; border-radius:24px; padding:16px 18px;}
+.d4 .card .l1{display:flex; justify-content:space-between; align-items:center;}
+.d4 .card .n{font-size:17px; font-weight:700;} .d4 .card .m{font-size:15px; color:#66736b;}
+.d4 .chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:10px;}
+.d4 .chip{font-size:15px; font-weight:600; padding:7px 13px; border-radius:20px; background:var(--c2);}
+.d4 .is{width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none;}
+.d4 .is.ok{background:#e1ecdf; color:#3f6b52;} .d4 .is.w{background:#f6e8cf; color:#8a5a12;}
+.d4 .btn{border-radius:22px;} .d4 .p{background:#3f6b52; color:#fff;} .d4 .s{background:#fff; color:#3f6b52;}
+.d4 .acts{flex-direction:row-reverse;} .d4 .acts .p{flex:1.4;} .d4 .acts .s{flex:1; font-size:16px;}
+
+/* ---------- 5 · Vitrine ---------- */
+.d5{background:#fff; color:#1a1a1a; font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;}
+.d5 .hd{padding:8px 22px 14px; display:flex; justify-content:space-between; align-items:center;}
+.d5 .brand{font-size:22px; font-weight:800; letter-spacing:-.02em;} .d5 .brand em{font-style:normal; color:#3d7a4f;}
+.d5 .live{display:flex; align-items:center; gap:12px; width:calc(100% - 36px); margin:0 18px; padding:10px 14px 10px 10px; border-radius:16px; background:#f3f1ec;}
+.d5 .live .th{width:52px; height:52px; border-radius:12px; background:#e6ecdf; flex:none; display:flex; align-items:center; justify-content:center;}
+.d5 .live .n{font-size:16px; font-weight:700;} .d5 .live .m{font-size:14px; color:#5f5f5f;}
+.d5 .live .t{margin-left:auto; font-size:20px; font-weight:700; color:#2f6b43;}
+.d5 h2{font-size:21px; font-weight:800; margin:24px 22px 12px; letter-spacing:-.01em;}
+.d5 .car{display:flex; gap:12px; overflow-x:auto; padding:0 18px 8px; scrollbar-width:none;} .d5 .car::-webkit-scrollbar{display:none}
+.d5 .tile{flex:none; width:236px; border-radius:18px; border:1px solid #ececec; overflow:hidden; display:block;}
+.d5 .tile .img{height:210px; background:var(--tint); display:flex; align-items:center; justify-content:center; position:relative;}
+.d5 .tile .is{position:absolute; left:10px; top:10px; font-size:13px; font-weight:700; background:#fff; padding:4px 9px; border-radius:20px;}
+.d5 .tile .is.w{color:#8a5a12;} .d5 .tile .is.ok{color:#2f6b43;}
+.d5 .tile .b{padding:12px 14px 14px;}
+.d5 .tile .r{display:flex; align-items:center; gap:8px;} .d5 .tile .r b{font-size:28px; font-weight:800; line-height:1;}
+.d5 .tile .n{font-size:17px; font-weight:700; margin-top:8px; line-height:1.25;}
+.d5 .tile .m{font-size:15px; color:#5f5f5f;}
+.d5 .btn{border-radius:14px;} .d5 .p{background:#1f4d33; color:#fff;} .d5 .s{background:#f3f1ec; color:#1a1a1a;}
+
+/* ---------- 6 · Terre cuite ---------- */
+.d6{background:#f5ece0; color:#3a2a1f; font-family:"Avenir Next",-apple-system,sans-serif;}
+.d6 .grain{position:absolute; inset:0; opacity:1; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .1  0 0 0 .09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");}
+.d6 .sil{position:absolute; left:-60px; top:-30px; width:300px; height:300px; color:#b85a36; opacity:.10; transform:rotate(-24deg);}
+.d6 .hd{padding:16px 24px 20px;}
+.d6 .brand{font-family:Optima,Candara,"Avenir Next",sans-serif; font-size:17px; font-weight:600; color:#b85a36; letter-spacing:.03em;}
+.d6 h1{font-family:Optima,Candara,"Avenir Next",sans-serif; font-size:31px; font-weight:600; margin-top:14px; line-height:1.15;}
+.d6 .live{display:block; width:calc(100% - 40px); margin:0 20px; background:#b4573a; color:#fff7ee; border-radius:20px; padding:18px;}
+.d6 .live .k{font-size:14px; font-weight:600; opacity:.9;}
+.d6 .live .row{display:flex; justify-content:space-between; align-items:flex-end; gap:8px; margin-top:4px;}
+.d6 .live .n{font-family:Optima,Candara,sans-serif; font-size:21px; font-weight:600; line-height:1.2;}
+.d6 .live .m{font-size:15px; margin-top:6px;}
+.d6 .live .t{font-size:30px; font-weight:600;}
+.d6 h2{font-family:Optima,Candara,sans-serif; font-size:20px; font-weight:600; margin:26px 24px 12px;}
+.d6 .tl{display:flex; gap:14px; padding:0 20px 0 24px; margin-bottom:12px; width:100%;}
+.d6 .tl .dt{flex:none; width:40px; text-align:center; padding-top:12px;}
+.d6 .tl .dt b{display:block; font-family:Optima,Candara,sans-serif; font-size:24px; font-weight:600; line-height:1;}
+.d6 .tl .dt span{font-size:13px; font-weight:600; color:#7a6656; text-transform:uppercase; letter-spacing:.06em;}
+.d6 .tl .c{flex:1; background:#fffaf3; border:1px solid #e9dccb; border-radius:16px; padding:14px 16px;}
+.d6 .tl .n{font-size:17px; font-weight:600;} .d6 .tl .m{font-size:15px; color:#7a6656; font-style:italic;}
+.d6 .tl .r{display:flex; align-items:center; gap:8px; margin-top:6px; font-weight:600; font-size:15px;}
+.d6 .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
+.d6 .chip{font-size:14px; font-weight:500; padding:4px 10px; border-radius:20px; border:1.3px solid #9aa47c; color:#4c5a2c;}
+.d6 .is{margin-left:auto; font-size:13px; font-weight:600; color:#5d6b3a;} .d6 .is.w{color:#9a5a1a;}
+.d6 .btn{border-radius:16px;} .d6 .p{background:#3a2a1f; color:#fff7ee;} .d6 .s{border:1.5px solid #c9b49a; color:#3a2a1f;}
+
+/* ---------- 7 · Sauge de nuit ---------- */
+.d7{background:#111814; color:#e8eee9; font-family:"Avenir Next",-apple-system,"Segoe UI",sans-serif;}
+.d7 .lf{position:absolute; left:50%; top:30px; width:420px; height:420px; margin-left:-210px; color:#a8d5b0; opacity:.07;}
+.d7 .hd{padding:10px 24px 0; display:flex; justify-content:space-between; font-size:15px; color:#9fb1a5;}
+.d7 .hd b{color:#e8eee9; font-weight:600;}
+.d7 .live{display:flex; flex-direction:column; align-items:center; width:100%; padding:18px 24px 22px;}
+.d7 .ringw{position:relative; width:184px; height:184px;}
+.d7 .ringw>span{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.d7 .ringw span b{font-size:40px; font-weight:500; letter-spacing:-.01em;}
+.d7 .ringw span small{font-size:14px; color:#9fb1a5;}
+.d7 .live .k{font-size:14px; color:#a8d5b0; font-weight:600; margin-top:14px;}
+.d7 .live .n{font-size:22px; font-weight:600; margin-top:2px;}
+.d7 .live .m{font-size:15px; color:#9fb1a5; margin-top:2px;}
+.d7 .live .m b{color:#e8eee9; font-weight:600;}
+.d7 h2{font-size:15px; font-weight:600; color:#9fb1a5; margin:6px 24px 8px;}
+.d7 .row{display:flex; gap:14px; align-items:center; width:calc(100% - 32px); margin:0 16px 10px; background:#19231d; border:1px solid #243029; border-radius:18px; padding:14px 16px;}
+.d7 .row .sc{width:52px; height:52px; flex:none; border-radius:14px; background:#22302a; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:600; font-size:19px; color:#a8d5b0;}
+.d7 .row .sc small{font-size:12px; color:#9fb1a5; font-weight:500;}
+.d7 .row .n{font-size:17px; font-weight:600;} .d7 .row .m{font-size:15px; color:#9fb1a5;}
+.d7 .row .is{font-size:13px; color:#a8d5b0; margin-top:3px;} .d7 .row .is.w{color:#e3bb78;}
+.d7 .btn{border-radius:18px;} .d7 .p{background:#a8d5b0; color:#10201a;} .d7 .s{background:#19231d; border:1px solid #2c3a32; color:#e8eee9;}
+
+/* ---------- 8 · Ambre ---------- */
+.d8{background:#17130f; color:#f3ebdf; font-family:Seravek,"Gill Sans","Gill Sans MT","Trebuchet MS",sans-serif;}
+.d8 .tri{position:absolute; left:0; right:0; bottom:0; height:250px; color:#e6a94e; opacity:.13;}
+.d8 .hd{padding:14px 24px 18px;}
+.d8 .brand{font-size:16px; letter-spacing:.18em; text-transform:uppercase; color:#e6a94e;}
+.d8 h1{font-size:29px; font-weight:400; margin-top:10px; line-height:1.2;}
+.d8 h1 em{font-style:normal; color:#e6a94e;}
+.d8 .live{display:flex; align-items:center; gap:14px; width:calc(100% - 32px); margin:0 16px; padding:16px; border-radius:20px; background:#241d17; border:1px solid #3a2f25;}
+.d8 .disc{width:60px; height:60px; flex:none; border-radius:50%; background:radial-gradient(circle at 35% 30%, #4a3a26, #2c2219); display:flex; align-items:center; justify-content:center;}
+.d8 .live .k{font-size:14px; color:#e6a94e;} .d8 .live .n{font-size:18px;} .d8 .live .m{font-size:15px; color:#b9a894;}
+.d8 .live .t{margin-left:auto; font-size:24px; color:#f3ebdf;}
+.d8 h2{font-size:15px; font-weight:400; letter-spacing:.14em; text-transform:uppercase; color:#b9a894; margin:26px 24px 6px;}
+.d8 .row{display:flex; gap:14px; align-items:flex-start; width:calc(100% - 48px); margin:0 24px; padding:16px 0; border-bottom:1px solid #2f271f;}
+.d8 .row .x{flex:1; min-width:0;}
+.d8 .row .n{font-size:18px;} .d8 .row .m{font-size:15px; color:#b9a894;}
+.d8 .row .ar{font-size:15px; color:#d8c8b0; margin-top:6px;}
+.d8 .row .is{font-size:13px; color:#9fc28f; margin-top:4px;} .d8 .row .is.w{color:#e6a94e;}
+.d8 .row .note{text-align:right; flex:none;} .d8 .row .note b{display:block; font-size:28px; font-weight:400; color:#e6a94e; line-height:1.1;}
+.d8 .btn{border-radius:30px;} .d8 .p{background:#e6a94e; color:#1d150c;} .d8 .s{border:1.5px solid #6b5536; color:#f3ebdf;}
+
+/* ---------- 9 · Aplat menthe ---------- */
+.d9{background:#fff; color:#10301f; font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;}
+.d9 .blk{position:absolute; left:0; right:0; top:0; height:338px; background:#cfe8d7; border-radius:0 0 36px 36px; overflow:hidden;}
+.d9 .blk .lf{position:absolute; right:-80px; top:40px; width:330px; height:330px; color:#fff; opacity:.45; transform:rotate(-12deg);}
+.d9 .hd{padding:8px 22px 0; font-size:16px; font-weight:700;}
+.d9 h1{font-size:40px; font-weight:800; letter-spacing:-.03em; line-height:1.05; padding:22px 22px 18px;}
+.d9 .live{display:block; width:calc(100% - 32px); margin:0 16px; background:#fff; border-radius:24px; padding:18px;}
+.d9 .live .k{font-size:14px; font-weight:700; color:#2c7a4f;}
+.d9 .live .n{font-size:20px; font-weight:800; margin-top:2px;}
+.d9 .live .row{display:flex; justify-content:space-between; align-items:flex-end; margin-top:12px;}
+.d9 .live .m{font-size:15px; color:#46594e;} .d9 .live .m b{color:#10301f;}
+.d9 .live .t{font-size:32px; font-weight:800; letter-spacing:-.02em;}
+.d9 h2{font-size:20px; font-weight:800; margin:30px 22px 12px;}
+.d9 .tiles{display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 16px;}
+.d9 .tile{display:block; background:#f2f6f3; border-radius:22px; padding:14px; min-height:200px;}
+.d9 .tile .note{font-size:30px; font-weight:800; letter-spacing:-.02em; line-height:1;}
+.d9 .tile .n{font-size:16px; font-weight:700; margin-top:10px; line-height:1.25;}
+.d9 .tile .m{font-size:14px; color:#46594e; margin-top:2px;}
+.d9 .tile .ar{font-size:14px; color:#2d4a3a; margin-top:8px; line-height:1.5;}
+.d9 .tile .is{display:inline-block; margin-top:8px; font-size:13px; font-weight:700; color:#2c7a4f;} .d9 .tile .is.w{color:#8a5a12;}
+.d9 .acts{flex-direction:row;} .d9 .btn{border-radius:20px;} .d9 .p{flex:1; background:#10301f; color:#fff;} .d9 .s{width:64px; flex:none; background:#cfe8d7; color:#10301f;}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sprite"></svg>
+<header class="intro">
+  <h1>judgeWeed — deuxième tour : neuf écrans d'accueil</h1>
+  <p>Même contenu partout (une session en cours, deux dégustations passées, les deux boutons) ; seule l'apparence change.
+    Esprit Vivino · Leafly · Bearable, minimaliste, avec la plante en rappel discret. Toucher un téléphone l'agrandit, le toucher à nouveau le referme.</p>
+</header>
+<main class="grid" id="grid"></main>
+<div class="veil" id="veil"></div>
+
+<script>
+/* ================= Données fictives (identiques pour les 9) ================= */
+const PIC_AT = 45*60;                 // le pic se note 45 min après la bouche
+let elapsed = 41*60 + 20;             // session Livers Big Brussels
+const LIVE = {name:'Livers Big Brussels', method:'Joint', mouth:'20:32'};
+const PAST = [
+  {name:'MWHS #1', when:'lun. 28/12', day:'28', mon:'déc.', note:4.0, word:'Givré, crémeux', isley:'ok',
+   ar:[['Crémeux','#e8c77a','#f8efd9'],['Agrumes','#f2b134','#fdf0cf'],['Gaz','#8c97a8','#e9ecf1']]},
+  {name:'Old School Mango Haze #2', when:'lun. 14/12', day:'14', mon:'déc.', note:3.5, word:'Mangue mûre', isley:'wait',
+   ar:[['Mangue','#f08a3c','#fde5d2'],['Encens','#a7825e','#efe4d8'],['Terreux','#7d5a3c','#ebe1d6']]}
+];
+const fmt = n => n.toFixed(1).replace('.', ',');
+const mmss = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const left = () => elapsed >= PIC_AT ? 'pic à noter maintenant' : 'pic dans '+Math.ceil((PIC_AT-elapsed)/60)+' min';
+const isleyTxt = s => s==='ok' ? 'Envoyé à Isley' : 'Isley en attente';
+
+/* ================= Dessins : feuille, tête, trichome, icônes ================= */
+function leafPaths(){
+  const ang=[-82,-56,-29,0,29,56,82], len=[36,56,74,88,74,56,36];
+  return ang.map((a,i)=>{const L=len[i], w=L*.17;
+    return `<path transform="rotate(${a})" d="M0 0 C ${w} ${-L*.28}, ${w*.95} ${-L*.7}, 0 ${-L} C ${-w*.95} ${-L*.7}, ${-w} ${-L*.28}, 0 0Z"/>`;}).join('');
+}
+const LP = leafPaths();
+document.getElementById('sprite').innerHTML = `
+ <symbol id="leaf" viewBox="-100 -100 200 200"><g transform="translate(0,18)" fill="currentColor">${LP}<rect x="-1.6" y="0" width="3.2" height="46" rx="1.6"/></g></symbol>
+ <symbol id="leafline" viewBox="-100 -100 200 200"><g transform="translate(0,18)" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke">
+   ${LP.replaceAll('<path','<path vector-effect="non-scaling-stroke"')}
+   ${[-82,-56,-29,0,29,56,82].map((a,i)=>`<line vector-effect="non-scaling-stroke" transform="rotate(${a})" x1="0" y1="0" x2="0" y2="${-[36,56,74,88,74,56,36][i]*.82}" stroke-width=".7"/>`).join('')}
+   <path vector-effect="non-scaling-stroke" d="M0 0 C 2 20, -4 40, 4 80"/></g></symbol>
+ <symbol id="bud" viewBox="0 0 100 140">
+   <path d="M50 118 L50 138" stroke="var(--b3,#5b7a3a)" stroke-width="4" stroke-linecap="round"/>
+   <path d="M47 112 C 30 112, 14 104, 6 92 C 22 92, 36 98, 47 108Z" fill="var(--b2,#4f7a3a)"/>
+   <path d="M53 112 C 70 112, 86 104, 94 92 C 78 92, 64 98, 53 108Z" fill="var(--b2,#4f7a3a)"/>
+   <g fill="var(--b1,#86ad5a)">
+     <ellipse cx="50" cy="26" rx="12" ry="18"/><ellipse cx="40" cy="46" rx="14" ry="18"/><ellipse cx="60" cy="46" rx="14" ry="18"/>
+     <ellipse cx="50" cy="58" rx="17" ry="20"/><ellipse cx="34" cy="74" rx="16" ry="18"/><ellipse cx="66" cy="74" rx="16" ry="18"/>
+     <ellipse cx="50" cy="88" rx="22" ry="22"/></g>
+   <g fill="var(--b2,#4f7a3a)" opacity=".55"><ellipse cx="44" cy="64" rx="6" ry="9"/><ellipse cx="58" cy="82" rx="7" ry="9"/><ellipse cx="38" cy="90" rx="6" ry="8"/><ellipse cx="55" cy="36" rx="5" ry="7"/></g>
+   <g fill="none" stroke="var(--b4,#d9823b)" stroke-width="2" stroke-linecap="round">
+     <path d="M48 16 c-4 -6 -2 -10 -6 -14"/><path d="M53 18 c3 -6 6 -8 6 -13"/><path d="M38 44 c-6 -2 -8 -6 -13 -6"/><path d="M64 52 c6 -2 9 1 13 -3"/>
+     <path d="M30 72 c-6 0 -8 4 -13 3"/><path d="M68 70 c5 -3 8 -1 12 -4"/><path d="M50 78 c-2 -5 0 -8 -3 -11"/></g>
+   <g fill="#fff" opacity=".75"><circle cx="44" cy="30" r="1.4"/><circle cx="57" cy="42" r="1.2"/><circle cx="36" cy="54" r="1.3"/><circle cx="62" cy="62" r="1.4"/>
+     <circle cx="47" cy="70" r="1.1"/><circle cx="28" cy="80" r="1.3"/><circle cx="72" cy="80" r="1.2"/><circle cx="52" cy="96" r="1.4"/><circle cx="40" cy="100" r="1.1"/><circle cx="62" cy="98" r="1.2"/></g>
+ </symbol>
+ <symbol id="tri" viewBox="0 0 20 60"><path d="M10 60 L10 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="9" r="7" fill="currentColor"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-blind" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6Z"/><path d="M4 20 20 4"/></g></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-wait" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></g></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>`;
+const use = (id, cls='', st='') => `<svg class="${cls}" style="${st}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const ico = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+function stars(n, on, off, size=16){
+  const one = `<svg viewBox="0 0 24 24" width="${size}" height="${size}"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z"/></svg>`;
+  const row = one.repeat(5);
+  return `<span class="stars" style="--on:${on};--off:${off}" role="img" aria-label="${fmt(n)} sur 5"><span class="st-off">${row}</span><span class="st-on" style="width:${n/5*100}%">${row}</span></span>`;
+}
+function ring(size, sw, color, track){
+  const r=(size-sw)/2, C=2*Math.PI*r;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="${track}" stroke-width="${sw}"/>
+    <circle class="rp" data-ring="${C}" cx="${size/2}" cy="${size/2}" r="${r}" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-elapsed/PIC_AT)}"/></svg>`;
+}
+const T = () => `<span class="tnum" data-t="el">${mmss(elapsed)}</span>`;
+const L = () => `<span data-t="left">${left()}</span>`;
+const pct = () => `<i data-bar style="width:${Math.min(100,elapsed/PIC_AT*100)}%"></i>`;
+const sbar = (dark) => `<div class="sb"><span>20:36</span><svg width="64" height="14" viewBox="0 0 64 14" fill="currentColor">
+  <rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3.5" width="3" height="9.5" rx="1"/><rect x="15" y="1" width="3" height="12" rx="1"/>
+  <rect x="34" y="1" width="26" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="36" y="3" width="17" height="8" rx="2"/><rect x="61" y="5" width="2" height="4" rx="1" opacity=".45"/></svg></div>`;
+
+/* ================= Les neuf directions ================= */
+const D = [];
+
+/* 1 */ D.push({n:'Planche botanique', l:'Blanc vert-de-gris, vert sapin · Avenir Next · une feuille au trait fin, comme une planche d\'herbier, en haut à droite.',
+html:()=>`<div class="bg">${use('leafline','bot')}</div>${sbar()}
+<div class="scroll"><div class="hd"><div class="brand">judgeWeed</div><h1>Bonsoir</h1><div class="date">Dimanche 20 décembre</div></div>
+<button class="live"><span class="k">Session en cours</span><div class="row"><div><div class="n">${LIVE.name}</div><div class="m">Bouche à ${LIVE.mouth} · ${L()}</div></div><div class="t">${T()}</div></div><div class="bar">${pct()}</div></button>
+<h2 class="k">Dernières dégustations</h2>
+${PAST.map(p=>`<button class="card"><div class="n">${p.name}</div><div class="m">${p.when} · « ${p.word} »</div>
+<div class="r">${stars(p.note,'#2d5a43','#d5ddd6',17)} ${fmt(p.note)}<span class="bdg ${p.isley}">${p.isley==='ok'?'Isley ✓':'Isley en attente'}</span></div>
+<div class="ar">${p.ar.map(a=>a[0]).join('<i></i>')}</div></button>`).join('')}
+</div><div class="acts"><button class="btn p">${ico('i-plus')} Nouvelle dégustation</button><button class="btn s">${ico('i-blind')} À l'aveugle (A/B)</button></div>`});
+
+/* 2 */ D.push({n:'Fiche verte', l:'Blanc, vert Leafly #0B6E4F · police système grasse · bandeau vert pâle semé de petites feuilles à 7 %, pastilles d\'arômes colorées.',
+html:()=>`<div class="bg"><div class="band"><svg width="360" height="300"><defs><pattern id="p2" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+<use href="#leaf" x="6" y="6" width="22" height="22" style="color:#0b6e4f" opacity=".08"/><use href="#leaf" x="34" y="32" width="16" height="16" style="color:#0b6e4f" opacity=".06"/></pattern></defs><rect width="360" height="300" fill="url(#p2)"/></svg></div></div>${sbar()}
+<div class="scroll"><div class="hd"><div class="brand">judgeWeed</div><div class="av">M</div></div>
+<h1>Ce soir</h1><div class="sub">Une session est en cours</div>
+<button class="live"><span class="pill"><i></i>En cours · ${LIVE.method}</span><div class="row"><div><div class="n">${LIVE.name}</div><div class="m">Bouche ${LIVE.mouth} · ${L()}</div></div><div class="t">${T()}</div></div></button>
+<h2>Dernières dégustations</h2>
+${PAST.map(p=>`<button class="card"><div class="top"><div><div class="n">${p.name}</div><div class="m">${p.when} · « ${p.word} »</div></div>
+<div class="note"><b>${fmt(p.note)}</b>${stars(p.note,'#0b6e4f','#d6e3dc',13)}</div></div>
+<div class="chips">${p.ar.map(a=>`<span class="chip" style="--c:${a[1]};--c2:${a[2]}"><i></i>${a[0]}</span>`).join('')}</div>
+<div class="is">${p.isley==='ok'?'<b>✓ Envoyé à Isley</b> · report #212':'<b class="w">Isley injoignable</b> · en attente'}</div></button>`).join('')}
+</div><div class="acts"><button class="btn p">${ico('i-plus')} Nouvelle dégustation</button><button class="btn s">${ico('i-blind')} À l'aveugle (A/B)</button></div>`});
+
+/* 3 */ D.push({n:'Blanc', l:'Noir sur blanc, rien d\'autre · Helvetica Neue, minuteur en grand corps fin · une seule feuille en filigrane à 5 %, coupée par le bord.',
+html:()=>`<div class="bg">${use('leafline','big')}</div>${sbar()}
+<div class="scroll"><div class="hd">judgeWeed</div>
+<div class="lbl">En cours</div>
+<button class="live"><div class="n">${LIVE.name}</div><div class="t">${T()}</div><div class="m">Bouche à ${LIVE.mouth} · ${L()}</div></button>
+<div class="lbl">Récemment</div>
+${PAST.map(p=>`<button class="row"><div class="l1"><span class="n">${p.name}</span><span class="d">${p.when}</span></div>
+<div class="l2">${stars(p.note,'#111','#dcdcdc',14)} <span>${fmt(p.note)} · ${p.ar.map(a=>a[0].toLowerCase()).join(', ')}</span></div>
+<div class="is">« ${p.word} » · ${isleyTxt(p.isley)}</div></button>`).join('')}
+</div><div class="acts"><button class="btn p">Nouvelle dégustation</button><button class="btn s">À l'aveugle (A/B)</button></div>`});
+
+/* 4 */ D.push({n:'Douceur', l:'Lin clair, sauge pastel · SF Rounded · trame de points comme des têtes de trichomes qui s\'efface, anneau de progression doux.',
+html:()=>`<div class="bg"><div class="dots"></div></div>${sbar()}
+<div class="scroll"><div class="hd"><small>dim. 20 déc. · judgeWeed</small><h1>Bonsoir</h1></div>
+<button class="live"><div class="ringw">${ring(96,9,'#3f6b52','rgba(63,107,82,.16)')}<span>${T()}<small>/ 45 min</small></span></div>
+<div><div class="k">Session en cours</div><div class="n">${LIVE.name}</div><span class="go">${L()}</span></div></button>
+<h2>Dernières dégustations</h2>
+${PAST.map(p=>`<button class="card"><div class="l1"><div><div class="n">${p.name}</div><div class="m">${p.when} · ${stars(p.note,'#5f8f6b','#dfe4dc',15)}</div></div>
+<span class="is ${p.isley==='ok'?'ok':'w'}" title="${isleyTxt(p.isley)}">${ico(p.isley==='ok'?'i-check':'i-wait').replace('<svg','<svg width="17" height="17"')}</span></div>
+<div class="chips">${p.ar.map(a=>`<span class="chip" style="--c2:${a[2]}">${a[0]}</span>`).join('')}</div></button>`).join('')}
+</div><div class="acts"><button class="btn p">${ico('i-plus')} Nouvelle</button><button class="btn s">${ico('i-blind')} Aveugle</button></div>`});
+
+/* 5 */ D.push({n:'Vitrine', l:'Blanc pur, vert bouteille, étoiles ambre · système, chiffres de note en gras · la tête dessinée tient la place de la photo, au centre de chaque carte.',
+html:()=>`${sbar()}
+<div class="scroll"><div class="hd"><div class="brand">judge<em>Weed</em></div></div>
+<button class="live"><span class="th">${use('bud','','width:34px;height:46px')}</span><div><div class="n">${LIVE.name}</div><div class="m">En cours · ${L()}</div></div><span class="t">${T()}</span></button>
+<h2>Dernières dégustations</h2>
+<div class="car">${PAST.map((p,i)=>`<button class="tile" style="--tint:${i?'#f7ece1':'#eef1ea'}"><div class="img"><span class="is ${p.isley}">${p.isley==='ok'?'Isley ✓':'Isley en attente'}</span>
+${use('bud','',`width:112px;height:156px;${i?'--b1:#9bb05a;--b2:#6f8a3c;--b4:#e8892f':''}`)}</div>
+<div class="b"><div class="r"><b>${fmt(p.note)}</b>${stars(p.note,'#e0a100','#e8e3d6',17)}</div><div class="n">${p.name}</div><div class="m">${p.ar.map(a=>a[0]).join(' · ')}</div><div class="m">${p.when}</div></div></button>`).join('')}</div>
+</div><div class="acts"><button class="btn p">${ico('i-plus')} Nouvelle dégustation</button><button class="btn s">${ico('i-blind')} À l'aveugle (A/B)</button></div>`});
+
+/* 6 */ D.push({n:'Terre cuite', l:'Crème, terre cuite, olive · Optima + Avenir · grain de papier et grande silhouette de feuille à 10 %, frise chronologique.',
+html:()=>`<div class="bg"><div class="grain"></div>${use('leaf','sil')}</div>${sbar()}
+<div class="scroll"><div class="hd"><div class="brand">judgeWeed</div><h1>Bonsoir,<br>on en est où ?</h1></div>
+<button class="live"><span class="k">Session en cours · ${LIVE.method}</span><div class="row"><div class="n">${LIVE.name}</div><div class="t">${T()}</div></div><div class="m">Bouche à ${LIVE.mouth} · <b>${L()}</b></div></button>
+<h2>Dernières dégustations</h2>
+${PAST.map(p=>`<button class="tl"><div class="dt"><b>${p.day}</b><span>${p.mon}</span></div><div class="c"><div class="n">${p.name}</div><div class="m">« ${p.word} »</div>
+<div class="r">${stars(p.note,'#b85a36','#e6d5c2',16)} ${fmt(p.note)}<span class="is ${p.isley==='ok'?'':'w'}">${p.isley==='ok'?'Isley ✓':'Isley en attente'}</span></div>
+<div class="chips">${p.ar.map(a=>`<span class="chip">${a[0]}</span>`).join('')}</div></div></button>`).join('')}
+</div><div class="acts"><button class="btn p">${ico('i-plus')} Nouvelle dégustation</button><button class="btn s">${ico('i-blind')} À l'aveugle (A/B)</button></div>`});
+
+/* 7 */ D.push({n:'Sauge de nuit', l:'Vert-noir mat, sauge claire, aucun néon · Avenir Next · grande feuille au trait à 7 % derrière l\'anneau, la session au centre.',
+html:()=>`<div class="bg">${use('leafline','lf')}</div>${sbar()}
+<div class="scroll"><div class="hd"><b>judgeWeed</b><span>dim. 20 déc.</span></div>
+<button class="live"><div class="ringw">${ring(184,8,'#a8d5b0','#22302a')}<span><b>${T()}</b><small>depuis la bouche</small></span></div>
+<div class="k">Session en cours</div><div class="n">${LIVE.name}</div><div class="m">Bouche à ${LIVE.mouth} · <b>${L()}</b></div></button>
+<h2>Dernières dégustations</h2>
+${PAST.map(p=>`<button class="row"><span class="sc">${fmt(p.note)}<small>/ 5</small></span><div><div class="n">${p.name}</div><div class="m">${p.when} · ${p.ar.map(a=>a[0]).join(', ')}</div>
+<div class="is ${p.isley==='ok'?'':'w'}">${p.isley==='ok'?'✓ Envoyé à Isley':'Isley en attente'}</div></div></button>`).join('')}
+</div><div class="acts"><button class="btn p">${ico('i-plus')} Nouvelle dégustation</button><button class="btn s">${ico('i-blind')} À l'aveugle (A/B)</button></div>`});
+
+/* 8 */ D.push({n:'Ambre', l:'Brun très sombre, ambre résine · Seravek / Gill Sans · une forêt de trichomes en silhouette au pied de l\'écran, à 13 %.',
+html:()=>`<div class="bg"><svg class="tri" viewBox="0 0 360 250" preserveAspectRatio="xMidYMax slice">${
+  [[8,70],[30,110],[52,60],[70,140],[96,90],[118,170],[140,80],[160,120],[184,190],[206,100],[228,150],[250,70],[272,130],[296,90],[316,160],[338,110],[352,60]].map(([x,h])=>`<use href="#tri" x="${x}" y="${250-h}" width="${h/3}" height="${h}"/>`).join('')}</svg></div>${sbar()}
+<div class="scroll"><div class="hd"><div class="brand">judgeWeed</div><h1>Bonsoir.<br><em>Une session</em> est en cours.</h1></div>
+<button class="live"><span class="disc">${use('bud','','width:30px;height:42px;--b1:#c9a25a;--b2:#8a6a34;--b3:#8a6a34;--b4:#f1d39a')}</span><div><div class="k">${LIVE.method} · bouche ${LIVE.mouth}</div><div class="n">${LIVE.name}</div><div class="m">${L()}</div></div><span class="t">${T()}</span></button>
+<h2>Dernières dégustations</h2>
+${PAST.map(p=>`<button class="row"><div class="x"><div class="n">${p.name}</div><div class="m">${p.when} · « ${p.word} »</div><div class="ar">${p.ar.map(a=>a[0]).join(' · ')}</div>
+<div class="is ${p.isley==='ok'?'':'w'}">${p.isley==='ok'?'✓ Envoyé à Isley':'Isley en attente'}</div></div>
+<div class="note"><b>${fmt(p.note)}</b>${stars(p.note,'#e6a94e','#3a3027',12)}</div></button>`).join('')}
+</div><div class="acts"><button class="btn p">${ico('i-plus')} Nouvelle dégustation</button><button class="btn s">${ico('i-blind')} À l'aveugle (A/B)</button></div>`});
+
+/* 9 */ D.push({n:'Aplat menthe', l:'Bloc menthe + blanc, encre vert profond · système très gras, gros titres · une feuille blanche à 45 % dans l\'aplat, tuiles carrées.',
+html:()=>`<div class="bg"><div class="blk">${use('leaf','lf')}</div></div>${sbar()}
+<div class="scroll"><div class="hd">judgeWeed</div><h1>Ce soir</h1>
+<button class="live"><div class="k">Session en cours</div><div class="n">${LIVE.name}</div><div class="row"><div class="m">Bouche ${LIVE.mouth}<br><b>${L()}</b></div><div class="t">${T()}</div></div></button>
+<h2>Dernières</h2>
+<div class="tiles">${PAST.map(p=>`<button class="tile"><div class="note">${fmt(p.note)}</div>${stars(p.note,'#10301f','#d3ddd6',13)}<div class="n">${p.name}</div><div class="m">${p.when}</div>
+<div class="ar">${p.ar.map(a=>a[0]).join('<br>')}</div><span class="is ${p.isley==='ok'?'':'w'}">${p.isley==='ok'?'Isley ✓':'Isley en attente'}</span></button>`).join('')}</div>
+</div><div class="acts"><button class="btn s" aria-label="À l'aveugle (A/B)">${ico('i-blind')}</button><button class="btn p">${ico('i-plus')} Nouvelle dégustation</button></div>`});
+
+/* ================= Rendu de la grille ================= */
+document.getElementById('grid').innerHTML = D.map((d,i)=>`<section>
+  <div class="cap"><b><i>${String(i+1).padStart(2,'0')}</i>${d.n}</b><span>${d.l}</span></div>
+  <div class="slot"><div class="frame" tabindex="0" role="button" aria-label="Agrandir ${d.n}"><div class="screen d${i+1}">${d.html()}</div></div></div></section>`).join('');
+
+/* ================= Agrandir / refermer ================= */
+let opened = null;
+function fit(f){ const s = Math.min((innerHeight-24)/800, (innerWidth-16)/380); f.style.transform = `translate(-50%,-50%) scale(${s})`; }
+function toggle(f){
+  if(opened){ opened.classList.remove('open'); opened.style.transform=''; document.body.classList.remove('zoomed'); const was=opened; opened=null; if(was===f) return; }
+  if(f){ opened=f; f.classList.add('open'); fit(f); document.body.classList.add('zoomed'); }
+}
+document.addEventListener('click', e=>{ const f=e.target.closest('.frame'); if(f) toggle(f); else if(e.target.id==='veil') toggle(null); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && opened) toggle(null); const f=e.target.closest&&e.target.closest('.frame'); if(f && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); toggle(f);} });
+addEventListener('resize', ()=>{ if(opened) fit(opened); });
+
+/* ================= Minuteur vivant ================= */
+setInterval(()=>{
+  elapsed++;
+  document.querySelectorAll('[data-t="el"]').forEach(n=>n.textContent=mmss(elapsed));
+  document.querySelectorAll('[data-t="left"]').forEach(n=>n.textContent=left());
+  document.querySelectorAll('[data-bar]').forEach(n=>n.style.width=Math.min(100,elapsed/PIC_AT*100)+'%');
+  document.querySelectorAll('[data-ring]').forEach(n=>{const C=+n.dataset.ring; n.style.strokeDashoffset=Math.max(0,C*(1-elapsed/PIC_AT));});
+}, 1000);
+</script>
+</body>
+</html>
