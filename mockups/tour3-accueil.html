@@ -103,6 +103,27 @@ h2.k{position:relative; margin:26px 24px 12px;}
 .btn.p{flex:1; background:var(--sapin); color:#fff;}
 .btn.s{width:64px; flex:none; background:var(--mint); color:var(--sapin);}
 
+
+/* 7 · podium · 8 · palais (proposés) */
+.pod{margin:0 16px; background:#fff; border-radius:18px; box-shadow:0 0 0 1px var(--line);}
+.screen .pr{display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; border-top:1px solid var(--line);}
+.screen .pr:first-child{border-top:0}
+.md{width:26px; height:26px; border-radius:50%; flex:none; display:grid; place-items:center; font-size:13px; font-weight:700; color:#fff;}
+.md1{background:#d9a41c} .md2{background:#9aa5a0} .md3{background:#b8794a}
+.pth{width:44px; height:44px; border-radius:10px; overflow:hidden; flex:none; background:#ede8f2; display:grid; place-items:center;}
+.pth canvas{width:44px; height:44px; display:block}
+.pn{flex:1; min-width:0; display:flex; flex-direction:column}
+.pn b{font-size:16px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pn i{font-style:normal; font-size:14px; color:var(--muted)}
+.pv{font-size:20px; font-weight:600} .pv small{font-size:14px; color:var(--amber); margin-left:2px}
+.pal{margin:0 16px 22px; background:#fff; border-radius:18px; box-shadow:0 0 0 1px var(--line); padding:16px;}
+.pl{font-size:15px; color:var(--muted)} .pl small{font-size:13px}
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+.chips span{background:var(--mint); color:var(--sapin); font-weight:600; font-size:15px; padding:7px 12px; border-radius:20px}
+.chips i{font-style:normal; opacity:.6; margin-left:4px}
+.axis{display:flex; align-items:center; gap:10px; margin-top:10px; font-size:14px; color:var(--muted)}
+.ax{flex:1; height:6px; border-radius:6px; background:linear-gradient(90deg,var(--mint),#e9e4d3); position:relative}
+.ax i{position:absolute; top:50%; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:var(--sapin); box-shadow:0 0 0 3px #fff}
 /* ================= Pastilles numérotées ================= */
 .pbadge{position:absolute; z-index:50; top:-9px; left:-8px; min-width:30px; height:22px; padding:0 7px; border-radius:11px;
   background:#e0245e; color:#fff; font:700 12px/22px -apple-system,system-ui,sans-serif; text-align:center; letter-spacing:0;
@@ -147,6 +168,8 @@ body.nonum .pbadge{display:none} body.nonum .pout{outline:none}
       <li><span class="num">4</span><span><b>Intertitre</b> <span class="src">← 1.4</span><br>Capitales espacées en vert sapin.</span></li>
       <li><span class="num">5</span><span><b>Cartes vitrine</b> <span class="src">← 5.4</span><br>Défilement horizontal, photo Isley en haut. La 3ᵉ carte montre le repli quand le plant n'a pas de photo : le dessin de tête.</span></li>
       <li><span class="num">6</span><span><b>Boutons</b> <span class="src">← 9.7</span><br>« Nouvelle dégustation » en grand ; l'aveugle réduit à une icône.</span></li>
+      <li><span class="num">7</span><span><b>Podium</b> <span class="src">proposé</span><br>Les 3 récoltes les mieux notées (note du verdict) : ton hall of fame, la réponse à « quoi recultiver ».</span></li>
+      <li><span class="num">8</span><span><b>Ton palais</b> <span class="src">proposé</span><br>Tes arômes les plus cités et ta position moyenne tête ↔ corps sur ce que tu notes 4 ★ et plus : « quel effet je préfère vraiment ».</span></li>
     </ol>
     <div class="pal">
       <span><i style="background:#f8f9f6"></i>fond</span><span><i style="background:#2d5a43"></i>sapin</span>
@@ -232,6 +255,20 @@ document.getElementById('screen').innerHTML = `${sbar}
       : `<div class="img draw">${use('bud','','width:104px;height:146px;--b1:#a58ab8;--b2:#6c5a86;--b3:#6c5a86;--b4:#e8892f')}<span class="src">sans photo</span>`}
       <span class="is ${p.isley}">${p.isley==='ok'?'Isley ✓':'Isley en attente'}</span></div>
     <div class="b"><div class="r"><b>${fmt(p.note)}</b>${stars(p.note,'#e0a100','#e8e3d6',17)}</div><div class="n">${p.name}</div><div class="m">${p.ar.join(' · ')}</div><div class="m">${p.when}</div></div></button>`).join('')}</div></div>
+  <h2 class="k" data-part="7" data-pos="side">Podium</h2>
+  <div class="pod">${[...PAST].map((p,i)=>({p,i})).sort((a,b)=>b.p.note-a.p.note).map(({p,i},r)=>`<button class="pr">
+    <span class="md md${r+1}">${r+1}</span>
+    <span class="pth">${p.photo?`<canvas data-photo="${i}" width="112" height="112"></canvas>`:use('bud','','width:30px;height:42px;--b1:#a58ab8;--b2:#6c5a86;--b3:#6c5a86;--b4:#e8892f')}</span>
+    <span class="pn"><b>${p.name}</b><i>${p.ar.slice(0,2).join(' · ')}</i></span>
+    <span class="pv">${fmt(p.note)}<small>★</small></span></button>`).join('')}</div>
+  <h2 class="k" data-part="8" data-pos="side">Ton palais</h2>
+  <div class="pal">
+    <div class="pl">Arômes les plus cités</div>
+    <div class="chips"><span>Agrumes <i>4</i></span><span>Crémeux <i>3</i></span><span>Gaz <i>3</i></span></div>
+    <div class="pl" style="margin-top:16px">Ce que tu notes le mieux <small>(4 ★ et plus)</small></div>
+    <div class="axis"><span>Tête</span><div class="ax"><i style="left:34%"></i></div><span>Corps</span></div>
+    <div class="pl" style="margin-top:4px; color:var(--sapin); font-weight:600">Plutôt tête, clair et stimulant</div>
+  </div>
 </div>
 <div class="acts" data-part="6" data-pos="in"><button class="btn s" aria-label="À l'aveugle (A/B)">${ico('i-blind')}</button><button class="btn p">${ico('i-plus')} Nouvelle dégustation</button></div>`;
 
