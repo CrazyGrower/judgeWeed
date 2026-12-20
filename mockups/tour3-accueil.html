@@ -104,7 +104,7 @@ h2.k{position:relative; margin:26px 24px 12px;}
 .btn.s{width:64px; flex:none; background:var(--mint); color:var(--sapin);}
 
 
-/* 7 · podium · 8 · palais (proposés) */
+/* 7 · hall of fame · 8 · palais (proposés) */
 .pod{margin:0 16px; background:#fff; border-radius:18px; box-shadow:0 0 0 1px var(--line);}
 .screen .pr{display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; border-top:1px solid var(--line);}
 .screen .pr:first-child{border-top:0}
@@ -168,7 +168,7 @@ body.nonum .pbadge{display:none} body.nonum .pout{outline:none}
       <li><span class="num">4</span><span><b>Intertitre</b> <span class="src">← 1.4</span><br>Capitales espacées en vert sapin.</span></li>
       <li><span class="num">5</span><span><b>Cartes vitrine</b> <span class="src">← 5.4</span><br>Défilement horizontal, photo Isley en haut. La 3ᵉ carte montre le repli quand le plant n'a pas de photo : le dessin de tête.</span></li>
       <li><span class="num">6</span><span><b>Boutons</b> <span class="src">← 9.7</span><br>« Nouvelle dégustation » en grand ; l'aveugle réduit à une icône.</span></li>
-      <li><span class="num">7</span><span><b>Podium</b> <span class="src">proposé</span><br>Les 3 récoltes les mieux notées (note du verdict) : ton hall of fame, la réponse à « quoi recultiver ».</span></li>
+      <li><span class="num">7</span><span><b>Hall of fame</b> <span class="src">proposé</span><br>Les 3 récoltes les mieux notées (note du verdict) : ton hall of fame, la réponse à « quoi recultiver ».</span></li>
       <li><span class="num">8</span><span><b>Ton palais</b> <span class="src">proposé</span><br>Tes arômes les plus cités et ta position moyenne tête ↔ corps sur ce que tu notes 4 ★ et plus : « quel effet je préfère vraiment ».</span></li>
     </ol>
     <div class="pal">
@@ -255,7 +255,7 @@ document.getElementById('screen').innerHTML = `${sbar}
       : `<div class="img draw">${use('bud','','width:104px;height:146px;--b1:#a58ab8;--b2:#6c5a86;--b3:#6c5a86;--b4:#e8892f')}<span class="src">sans photo</span>`}
       <span class="is ${p.isley}">${p.isley==='ok'?'Isley ✓':'Isley en attente'}</span></div>
     <div class="b"><div class="r"><b>${fmt(p.note)}</b>${stars(p.note,'#e0a100','#e8e3d6',17)}</div><div class="n">${p.name}</div><div class="m">${p.ar.join(' · ')}</div><div class="m">${p.when}</div></div></button>`).join('')}</div></div>
-  <h2 class="k" data-part="7" data-pos="side">Podium</h2>
+  <h2 class="k" data-part="7" data-pos="side">Hall of fame</h2>
   <div class="pod">${[...PAST].map((p,i)=>({p,i})).sort((a,b)=>b.p.note-a.p.note).map(({p,i},r)=>`<button class="pr">
     <span class="md md${r+1}">${r+1}</span>
     <span class="pth">${p.photo?`<canvas data-photo="${i}" width="112" height="112"></canvas>`:use('bud','','width:30px;height:42px;--b1:#a58ab8;--b2:#6c5a86;--b3:#6c5a86;--b4:#e8892f')}</span>

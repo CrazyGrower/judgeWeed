@@ -78,6 +78,18 @@ pas de mode hors ligne.
 2. 30/12 : parcours aveugle + confrontation simple.
 3. Plus tard : profil de récolte, comparaison, synthèse variété, vue croisée, filtre par dégustateur.
 
+## Direction artistique (validée 20/12)
+
+Maquette de référence : [`mockups/tour3-accueil.html`](../../../mockups/tour3-accueil.html). Minimaliste, esprit
+Vivino · Leafly · Bearable : fond blanc vert-de-gris `#f8f9f6`, encre `#1e2b23`, vert sapin `#2d5a43`, aplat menthe
+`#cfe8d7`, étoiles ambre `#e0a100` ; Avenir Next (repli système). Accueil : un aplat menthe en haut (feuille blanche
+à nervures fines) qui porte « judgeWeed » et la session en cours (photo, nom, heure de la bouche, minuteur, sans
+barre) ; « Dernières dégustations » en cartes vitrine à photo qui défilent sur le côté ; **Hall of fame** (3
+récoltes les mieux notées) ; **Ton palais** (arômes les plus cités, position tête ↔ corps des dégustations notées
+4 ★ et plus) — ces deux blocs n'apparaissent qu'avec assez de dégustations ; en bas, « Nouvelle dégustation » et
+l'aveugle en bouton icône. Écartés : tour 1 (carnet de cave, bocal pixel, labo de nuit) et 5 des 9 accueils du
+tour 2 (historique git).
+
 ## Choix techniques (appel de Claude, corrigeable)
 Même pile que PixelStash : Node + Express + SQLite (better-sqlite3), front sans framework, PWA
 (écran d'accueil), Docker. Listes du socle en **données initiales** (fichier de graines), pas en dur dans
