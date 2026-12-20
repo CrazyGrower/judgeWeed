@@ -48,20 +48,22 @@ body{background:#ecebe7; color:#1f2321; font-family:-apple-system,"SF Pro Text",
 
 /* 1 · fond : aplat menthe + feuille blanche (9), nervures d'herbier (1) dessinées dedans */
 .blk{position:absolute; left:0; right:0; top:0; height:300px; background:var(--mint); border-radius:0 0 36px 36px; overflow:hidden; z-index:0;}
-.blk .lf{position:absolute; right:-84px; top:34px; width:340px; height:340px; transform:rotate(-12deg);}
+.blk .lf{position:absolute; right:-120px; top:-10px; width:330px; height:330px; transform:rotate(-12deg);}
 .blk .lf.fill{color:#fff; opacity:.5;}
 .blk .lf.ln{color:var(--sapin); opacity:.32;}
 
 /* 2 · en-tête (1.2) */
-.hd{position:relative; z-index:1; padding:14px 24px 64px;}
+.hd{position:relative; z-index:1; padding:14px 24px 14px;}
 .hd .brand{font-size:15px; font-weight:600; letter-spacing:.04em; color:var(--sapin);}
 .hd h1{font-size:32px; font-weight:600; margin-top:18px; letter-spacing:-.01em; line-height:1.2;}
 .hd .date{font-size:15px; color:#46594e;}
 
 /* 3 · session en cours (1.3 + vignette 5.2), quasi bord à bord */
-.screen .live{position:relative; z-index:1; display:block; width:100%; margin:0; background:var(--sapin); color:#fff; border-radius:0; padding:18px 22px;}
-.live .k{color:var(--mint)!important;} .live .m{color:#cfe0d5!important;} .live .t{color:#fff!important;}
-.live .bar{background:rgba(255,255,255,.18)!important;} .live .bar i{background:var(--mint)!important;}
+.screen .live{position:relative; z-index:1; display:block; width:100%; margin:0; background:transparent; border-radius:0; padding:4px 22px 26px;}
+.live .top > div:nth-child(2){flex:1; min-width:0}
+.live .tl{display:flex; align-items:baseline; gap:10px; margin-top:6px;}
+.live .t{font-size:30px!important;} .live .lft{font-size:15px; color:var(--sapin); font-weight:600;}
+.live .top{align-items:flex-start!important;} .live .th{width:92px!important; height:92px!important;} .live .th canvas{width:92px!important; height:92px!important;}
 .live .top{display:flex; gap:14px; align-items:center;}
 .live .th{width:76px; height:76px; border-radius:14px; overflow:hidden; flex:none; background:#22301f;}
 .live .th canvas{display:block; width:76px; height:76px;}
@@ -141,7 +143,7 @@ body.nonum .pbadge{display:none} body.nonum .pout{outline:none}
     <ol>
       <li><span class="num">1</span><span><b>Fond</b> <span class="src">← 9.1</span><br>L'aplat menthe et sa grande feuille blanche, sans la typo du 9.</span></li>
       <li><span class="num">2</span><span><b>En-tête</b> <span class="src">← 1.2</span><br>judgeWeed (salutation et date retirées). Une seule feuille : la feuille au trait du 1 est dessinée <i>dans</i> la feuille blanche du 9 (mêmes contours, nervures fines en vert sapin).</span></li>
-      <li><span class="num">3</span><span><b>Session en cours</b> <span class="src">← 1.3 + 5.2</span><br>Texte, minuteur et barre du 1.3, vignette carrée du 5.2 — ici la dernière photo du plant dans Isley. Bandeau plein sur toute la largeur, fond vert sapin.</span></li>
+      <li><span class="num">3</span><span><b>Session en cours</b> <span class="src">← 1.3 + 5.2</span><br>Texte, minuteur et barre du 1.3, vignette carrée du 5.2 — ici la dernière photo du plant dans Isley. Fusionnée avec le fond et l'en-tête : posée directement sur l'aplat menthe, sans carte ni barre de temps.</span></li>
       <li><span class="num">4</span><span><b>Intertitre</b> <span class="src">← 1.4</span><br>Capitales espacées en vert sapin.</span></li>
       <li><span class="num">5</span><span><b>Cartes vitrine</b> <span class="src">← 5.4</span><br>Défilement horizontal, photo Isley en haut. La 3ᵉ carte montre le repli quand le plant n'a pas de photo : le dessin de tête.</span></li>
       <li><span class="num">6</span><span><b>Boutons</b> <span class="src">← 9.7</span><br>« Nouvelle dégustation » en grand ; l'aveugle réduit à une icône.</span></li>
@@ -221,8 +223,7 @@ document.getElementById('screen').innerHTML = `${sbar}
   <div class="hd" data-part="2" data-pos="tr"><div class="brand">judgeWeed</div></div>
   <button class="live" data-part="3">
     <div class="top"><div class="th"><canvas data-photo="live" width="152" height="152"></canvas></div>
-      <div><div class="k">Session en cours</div><div class="n">${LIVE.name}</div><div class="m">Bouche à ${LIVE.mouth} · <span data-t="left">${left()}</span></div></div></div>
-    <div class="bot"><div class="bar"><i data-bar style="width:${Math.min(100,elapsed/PIC_AT*100)}%"></i></div><div class="t tnum" data-t="el">${mmss(elapsed)}</div></div>
+      <div><div class="k">Session en cours</div><div class="n">${LIVE.name}</div><div class="m">Bouche à ${LIVE.mouth}</div><div class="tl"><span class="t tnum" data-t="el">${mmss(elapsed)}</span><span class="lft" data-t="left">${left()}</span></div></div></div>
   </button>
   <h2 class="k" data-part="4" data-pos="side">Dernières dégustations</h2>
   <div class="carw" data-part="5" data-pos="car"><div class="car">${PAST.map((p,i)=>`<button class="tile">
@@ -235,7 +236,7 @@ document.getElementById('screen').innerHTML = `${sbar}
 <div class="acts" data-part="6" data-pos="in"><button class="btn s" aria-label="À l'aveugle (A/B)">${ico('i-blind')}</button><button class="btn p">${ico('i-plus')} Nouvelle dégustation</button></div>`;
 
 /* L'aplat descend jusqu'au milieu de la carte de session, quelle que soit la hauteur de l'en-tête */
-function sizeBlock(){ const c=document.querySelector('.live'), b=document.querySelector('.blk'); b.style.height = (c.offsetTop + c.offsetHeight*.52)+'px'; }
+function sizeBlock(){ const c=document.querySelector('.live'), b=document.querySelector('.blk'); b.style.height = (c.offsetTop + c.offsetHeight)+'px'; }
 
 /* ================= Photos simulées de têtes (canvas) ================= */
 function rngOf(a){ return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
