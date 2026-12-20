@@ -35,7 +35,12 @@ recultiver, et s'il distingue deux variétés à l'aveugle. Un seul dégustateur
 - **Lecture** (clé `read`) : `/plants` (plants récoltés : statuts Drying, Curing, Success), `/strains`,
   `/plants/{id}/status-history` (date de récolte → durée d'affinage). Isley reste la source des récoltes.
 - **Photos** : `GET /plants/{id}/images` (plus récente d'abord ; fichiers sous `/uploads` servis sans clé)
-  → la dernière photo du plant illustre la récolte (session en cours, cartes). Sans photo : dessin de tête en repli.
+  → illustre la récolte (session en cours, cartes).
+- **Photo de la tête** (Matthis photographie la plus belle tête de chaque récolte) — *proposition de Claude* :
+  prise dans l'app à l'étape Aspect (facultative), envoyée à Isley par `POST /plants/{id}/images` (clé `write`)
+  avec la description « judgeWeed · tête ». Choix de l'image affichée : photo « tête » la plus récente, sinon
+  dernière photo du plant, sinon dessin de tête. Une photo déposée directement dans Isley avec cette description
+  est reconnue de même. Les photos ne vivent que dans Isley.
 - **Écriture** (clé `write`) : à la validation du verdict d'une dégustation normale, `POST
   /plants/{id}/smoke-reports` : note = verdict ; méthode ; critères existants = curseurs du **pic**
   (tête ↔ corps → « Énergie ↔ corps », clarté ↔ brouillard → « Clarté », puissance → « Puissance »,
