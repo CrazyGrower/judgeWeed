@@ -5,7 +5,7 @@ Référence : [`docs/socle/2026-12-20-socle-fonctionnel.md`](../../socle/2026-12
 ## Étape 0 — Conception écrite (avant tout code)
 - Figer le socle en document de conception : approche D, aveugle « nom dans le carton », envoi vers Isley, ordre de livraison.
 - Choix techniques (mon appel, à corriger) : même pile que PixelStash — Node + Express + SQLite (better-sqlite3), front léger sans framework, installable sur l'écran d'accueil (PWA), en HTTPS via NPM, accès LAN + tailnet.
-- Nouveau dépôt `degustation/` dans `projet perso/`.
+- Nouveau dépôt `judgeWeed/` (renommé depuis `degustation/`) dans `projet perso/`.
 
 ## Étape 1 — Passage d'un agent UX / DA
 - Un agent dédié dessine l'enchaînement des écrans : accueil → nouvelle session → étapes 0 à 5 → rappels → verdict ; parcours aveugle ; fiche.
