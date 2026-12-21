@@ -19,7 +19,7 @@ const samplesOf = (db, sessionId) => db.prepare('SELECT * FROM samples WHERE ses
 export function getActiveSession(db, now) {
   closeStale(db, now);
   const row = parse(db.prepare('SELECT * FROM sessions WHERE closed_at IS NULL ORDER BY id DESC LIMIT 1').get());
-  return row ? { session: row, samples: samplesOf(db, row.id) } : null;
+  return row ? withCartons({ session: row, samples: samplesOf(db, row.id) }) : null;
 }
 
 function pickContext(input) {
@@ -31,6 +31,9 @@ function pickContext(input) {
 export function createSession(db, { mode, plants, context = {}, closePrevious = false, letters = null }, now) {
   if (!['normal', 'blind'].includes(mode)) throw new HttpError(400, 'bad_mode');
   if (mode === 'normal' && plants.length !== 1) throw new HttpError(400, 'one_harvest_required');
+  if (mode === 'blind' && (plants.length !== 2 || plants[0].plant_id === plants[1].plant_id)) {
+    throw new HttpError(400, 'two_harvests_required');
+  }
   const active = getActiveSession(db, now);
   if (active && !closePrevious) throw new HttpError(409, 'active_session', { session_id: active.session.id });
   const tx = db.transaction(() => {
@@ -41,7 +44,7 @@ export function createSession(db, { mode, plants, context = {}, closePrevious = 
     const vals = [mode, createdAt, ...Object.values(ctx)];
     if (mode === 'blind') {
       cols.push('blind_candidates', 'blind_order');
-      vals.push(JSON.stringify(plants.map((p) => p.plant_id)), JSON.stringify(['A', 'B', 'B', 'A']));
+      vals.push(JSON.stringify(plants), JSON.stringify(['A', 'B', 'B', 'A']));
     }
     const sid = db.prepare(`INSERT INTO sessions (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`).run(...vals).lastInsertRowid;
     const ins = db.prepare(`INSERT INTO samples (session_id, letter, plant_id, plant_name, strain_name, harvested_at, photo_url)
@@ -55,7 +58,63 @@ export function createSession(db, { mode, plants, context = {}, closePrevious = 
     return sid;
   });
   const sid = tx();
-  return { session: sessionRow(db, sid), samples: samplesOf(db, sid) };
+  return withCartons({ session: sessionRow(db, sid), samples: samplesOf(db, sid) });
+}
+
+// Initiales à écrire dans le carton. Deux variétés homonymes (les deux Old
+// School Mango Haze) reçoivent l'initiale suivie de ce qui les distingue.
+export function blindInitials(nameA, nameB) {
+  const first = (n) => (n.match(/[A-Za-zÀ-ÿ0-9]/) || ['?'])[0].toUpperCase();
+  const [a, b] = [first(nameA), first(nameB)];
+  if (a !== b) return [a, b];
+  const ta = nameA.split(/\s+/), tb = nameB.split(/\s+/);
+  const i = ta.findIndex((t, k) => t !== tb[k]);
+  if (i < 0) return [`${a}1`, `${b}2`];
+  const tag = (t) => (t && (t.match(/\d+/) || [t.replace(/[^A-Za-zÀ-ÿ]/g, '')[0]?.toUpperCase()])[0]) || '';
+  const [xa, xb] = [tag(ta[i]), tag(tb[i])];
+  return xa && xb && xa !== xb ? [a + xa, b + xb] : [`${a}1`, `${b}2`];
+}
+
+function withCartons(data) {
+  const c = data.session.blind_candidates;
+  if (data.session.mode === 'blind' && c) {
+    const init = blindInitials(c[0].name, c[1].name);
+    data.cartons = c.map((p, i) => ({ plant_id: p.plant_id, name: p.name, initial: init[i] }));
+  }
+  return data;
+}
+
+export function revealBlind(db, sessionId, { A }, now) {
+  const s = sessionRow(db, sessionId);
+  if (!s || s.mode !== 'blind') throw new HttpError(404, 'blind_session_not_found');
+  const c = s.blind_candidates;
+  const ia = c.findIndex((p) => p.plant_id === Number(A));
+  if (ia < 0) throw new HttpError(400, 'not_a_candidate');
+  const byLetter = { A: c[ia], B: c[1 - ia] };
+  const upd = db.prepare(`UPDATE samples SET plant_id = ?, plant_name = ?, strain_name = ?, harvested_at = ?, photo_url = ?
+    WHERE session_id = ? AND letter = ?`);
+  db.transaction(() => {
+    for (const [l, p] of Object.entries(byLetter)) upd.run(p.plant_id, p.name, p.strain, p.harvested_at, p.photo_url, sessionId, l);
+    db.prepare('UPDATE sessions SET revealed_at = ? WHERE id = ?').run(iso(now), sessionId);
+  })();
+  return sessionRow(db, sessionId);
+}
+
+// En face de chaque lettre : les notes à l'aveugle, et la dernière
+// dégustation normale de la même récolte (notée par moi), aspect compris.
+export function confrontation(db, sessionId) {
+  const s = sessionRow(db, sessionId);
+  if (!s || s.mode !== 'blind') throw new HttpError(404, 'blind_session_not_found');
+  const samples = samplesOf(db, sessionId).map((x) => {
+    const own = getSample(db, x.id);
+    const ref = x.plant_id && db.prepare(`SELECT samples.id FROM samples JOIN sessions ON sessions.id = samples.session_id
+      WHERE samples.plant_id = ? AND sessions.mode = 'normal' AND sessions.rated_by = 'moi'
+      ORDER BY sessions.created_at DESC, samples.id DESC LIMIT 1`).get(x.plant_id);
+    const reference = ref ? getSample(db, ref.id) : null;
+    return { letter: x.letter, sample: own.sample, answers: own.answers,
+      reference: reference && { sample: reference.sample, session: reference.session, answers: reference.answers } };
+  });
+  return { session: s, preference: s.blind_preference, revealed: Boolean(s.revealed_at), samples };
 }
 
 export function updateSession(db, id, patch, now) {

@@ -39,6 +39,8 @@ export function createApp({ db, isley, now = () => new Date(), publicUrl = '', i
     if (!active) return res.status(204).end();
     res.json(active);
   });
+  app.post('/api/sessions/:id/reveal', (req, res) => res.json(sessions.revealBlind(db, Number(req.params.id), req.body || {}, now())));
+  app.get('/api/sessions/:id/confrontation', (req, res) => res.json(sessions.confrontation(db, Number(req.params.id))));
   app.patch('/api/sessions/:id', (req, res) => res.json(sessions.updateSession(db, Number(req.params.id), req.body || {}, now())));
   app.put('/api/samples/:id/steps/:step', (req, res) => {
     const id = Number(req.params.id);
