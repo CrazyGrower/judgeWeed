@@ -8,6 +8,7 @@ const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'pu
 
 import { HttpError } from './errors.js';
 import * as sessions from './sessions.js';
+import { syncSample, syncInBackground, shouldSync } from './isley-sync.js';
 
 export { HttpError };
 
@@ -17,7 +18,7 @@ export function createApp({ db, isley, now = () => new Date(), publicUrl = '', i
   const app = express();
   app.use(express.json());
   const harvests = createHarvestService(isley, now);
-  const ctx = { db, isley, now, publicUrl, isleyBaseUrl, fetch, harvests };
+  const ctx = { db, isley, now, publicUrl, isleyBaseUrl, fetch, harvests, syncs: new Set() };
   app.locals.ctx = ctx;
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
@@ -39,8 +40,19 @@ export function createApp({ db, isley, now = () => new Date(), publicUrl = '', i
     res.json(active);
   });
   app.patch('/api/sessions/:id', (req, res) => res.json(sessions.updateSession(db, Number(req.params.id), req.body || {}, now())));
-  app.put('/api/samples/:id/steps/:step', (req, res) =>
-    res.json(sessions.saveStep(db, Number(req.params.id), req.params.step, req.body || {}, now())));
+  app.put('/api/samples/:id/steps/:step', (req, res) => {
+    const id = Number(req.params.id);
+    const saved = sessions.saveStep(db, id, req.params.step, req.body || {}, now());
+    const { sample } = sessions.getSample(db, id);
+    if (shouldSync(sample, req.params.step, saved.data)) syncInBackground(ctx, id);
+    res.json(saved);
+  });
+  app.post('/api/samples/:id/isley-retry', wrap(async (req, res) => {
+    const id = Number(req.params.id);
+    sessions.getSample(db, id);
+    await syncSample(ctx, id);
+    res.json(sessions.getSample(db, id).sample);
+  }));
   app.post('/api/samples/:id/steps/:step/skip', (req, res) =>
     res.json(sessions.skipStep(db, Number(req.params.id), req.params.step, now())));
   app.get('/api/samples/:id', (req, res) => res.json(sessions.getSample(db, Number(req.params.id))));

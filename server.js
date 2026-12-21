@@ -5,6 +5,7 @@ import { openDb } from './src/db.js';
 import { createIsley } from './src/isley.js';
 import { createFakeIsley } from './src/fake-isley.js';
 import { createApp } from './src/app.js';
+import { retryPending } from './src/isley-sync.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data', 'judgeweed.db');
@@ -26,4 +27,6 @@ const db = openDb(DB_PATH);
 const isley = createIsley({ baseUrl: isleyBaseUrl, key: process.env.ISLEY_KEY || 'faux', fetch: fetchImpl });
 const app = createApp({ db, isley, publicUrl: process.env.PUBLIC_URL || '', isleyBaseUrl, fetch: fetchImpl });
 const PORT = process.env.PORT || 3000;
+// Les envois en attente (Isley injoignable) sont rejoués toutes les 10 min.
+setInterval(() => retryPending(app.locals.ctx).catch((e) => console.error('reprise Isley', e)), 10 * 60 * 1000);
 app.listen(PORT, () => console.log(`judgeWeed sur http://localhost:${PORT}`));
