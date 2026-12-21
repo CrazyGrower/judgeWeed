@@ -1,0 +1,15 @@
+{
+  "name": "judgeWeed",
+  "short_name": "judgeWeed",
+  "description": "Dégustation guidée, branchée sur Isley",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8f9f6",
+  "theme_color": "#cfe8d7",
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
