@@ -25,8 +25,22 @@ const rosette = (budo) => {
   ${petals}<circle cx="256" cy="220" r="168" fill="url(#gd)" stroke="#1f3d29" stroke-width="7" stroke-linejoin="round"/><circle cx="256" cy="220" r="146" fill="#fdfcf7" stroke="#1f3d29" stroke-width="5"/><circle cx="256" cy="220" r="146" fill="none" stroke="#e0a100" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>
   ${B(256, 222, .66, budo)}`;
 };
+const O = [
+  ['1 · Marteau de juge', 'Le verdict tombe à côté de la tête, posée sur le socle.', o => `${BG()}${WOOD}${block(270, 432, 300)}${B(190, 252, .95, o)}${gavel(398, 160, .7, 40)}`],
+  ['3 · Planchette de dégustation', 'La fiche cochée (nez, bouche, effet) et la tête devant.', o => `${BG()}${WOOD}${clip(o)}`],
+  ['5 · Tête primée', 'La rosette de concours, ruban sapin : « grand cru ».', o => `${BG()}${WOOD}${rosette(o)}`],
+];
 
+function GAVEL2(x,y,s,rot){return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><rect x="-14" y="-10" width="28" height="210" rx="12" fill="#8a5a36"/><rect x="-90" y="-70" width="180" height="76" rx="20" fill="#6b4226"/><rect x="-102" y="-78" width="26" height="92" rx="10" fill="#e0a100"/><rect x="76" y="-78" width="26" height="92" rx="10" fill="#e0a100"/></g>`}
+const BG2='<rect width="512" height="512" fill="#cfe8d7"/>';
+const A=[
+ ["A1 · Marteau de juge","Plat : marteau brun, socle simple.",`${BG2}<ellipse cx="300" cy="440" rx="120" ry="22" fill="#2d5a43" opacity=".18"/><rect x="200" y="412" width="200" height="34" rx="10" fill="#6b4226"/>${B(210,250,.92,{seed:7})}${GAVEL2(390,170,.8,40)}`],
+ ["A3 · Planchette","Plat : planchette sapin, pince ambre.",`${BG2}<rect x="80" y="64" width="290" height="380" rx="24" fill="#2d5a43"/><rect x="100" y="96" width="250" height="330" rx="12" fill="#fff"/><rect x="170" y="48" width="110" height="46" rx="14" fill="#e0a100"/>${[0,1,2,3].map(i=>`<rect x="124" y="${140+i*58}" width="28" height="28" rx="7" fill="${i<3?"#2d5a43":"#fff"}" stroke="#2d5a43" stroke-width="5"/>${i<3?`<path d="M130 ${154+i*58} l7 7 l12 -14" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`:""}<rect x="168" y="${148+i*58}" width="${[150,120,140,90][i]}" height="12" rx="6" fill="#cfd8d1"/>`).join("")}${B(368,326,.66,{seed:8})}`],
+ ["A5 · Médaillon","Plat : rosette ambre, ruban ambre.",`${BG2}<path d="M200 330 L160 470 L210 446 L236 490 L256 360Z" fill="#c98f00"/><path d="M312 330 L352 470 L302 446 L276 490 L256 360Z" fill="#e0a100"/><circle cx="256" cy="230" r="170" fill="#e0a100"/><circle cx="256" cy="230" r="146" fill="#fff"/>${B(256,226,.68,{seed:9})}`],
+];
+
+// Icône retenue le 2026-12-21 : A3, planchette plate + tête cartoon.
 const pad=new URLSearchParams(location.search).get("pad")==="1";
-const inner=`${WOOD}${block(270, 432, 300)}${B(190, 252, .95, {seed:7})}${gavel(398, 160, .7, 40)}`;
-document.getElementById("r").innerHTML=`<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">${BG()}${pad?`<g transform="translate(51.2 51.2) scale(.8)">${inner}</g>`:inner}</svg>`;
+const full=A[1][2], bg='<rect width="512" height="512" fill="#cfe8d7"/>', inner=full.replace(bg,"");
+document.getElementById("r").innerHTML=`<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">${bg}${pad?`<g transform="translate(51.2 51.2) scale(.8)">${inner}</g>`:inner}</svg>`;
 </script>
