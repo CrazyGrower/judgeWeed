@@ -34,3 +34,12 @@ test('aucune famille ne dépasse 25 choix et les id sont uniques par liste', () 
     for (const g of list) assert.ok(g.items.length <= 25);
   }
 });
+
+test('GET /api/catalog sert les listes au front', async () => {
+  const { default: request } = await import('supertest');
+  const { makeApp } = await import('./helpers.js');
+  const { app } = makeApp();
+  const r = await request(app).get('/api/catalog');
+  assert.equal(r.status, 200);
+  assert.equal(r.body.aromas.length, 5);
+});

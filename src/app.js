@@ -10,6 +10,7 @@ import { HttpError } from './errors.js';
 import * as sessions from './sessions.js';
 import { syncSample, syncInBackground, shouldSync } from './isley-sync.js';
 import { homeData } from './home.js';
+import { getCatalog } from './catalog.js';
 
 export { HttpError };
 
@@ -23,6 +24,7 @@ export function createApp({ db, isley, now = () => new Date(), publicUrl = '', i
   app.locals.ctx = ctx;
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
+  app.get('/api/catalog', (req, res) => res.json(getCatalog()));
   app.get('/api/home', (req, res) => {
     // Chaque ouverture de l'accueil rejoue les envois Isley en attente.
     for (const { id } of db.prepare("SELECT id FROM samples WHERE isley_status = 'pending'").all()) syncInBackground(ctx, id);
