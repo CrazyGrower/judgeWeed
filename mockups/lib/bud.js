@@ -97,12 +97,15 @@ function budToon({ seed = 7, id = 't', purple = false } = {}) {
     o += `</g><path d="${d}" fill="none" stroke="${INK}" stroke-width="3.5" stroke-opacity=".75"/>`;
   });
   o += leaf(-66, -6, -80, 46, 16) + leaf(70, 20, 80, 46, 16) + leaf(-58, 70, -96, 42, 15) + leaf(62, 80, 98, 40, 15) + leaf(34, -112, 28, 44, 14);
-  for (let t = 0; t < 9; t++) {
-    const [x, y, rx, ry] = L[Math.floor(rnd() * L.length)];
-    const bx = x + (rnd() - .5) * rx, by = y + (rnd() - .5) * ry, dir = bx >= 0 ? 1 : -1, len = 22 + rnd() * 14;
-    const ex = bx + dir * len * .8, ey = by - len * .7;
-    const p = `M${bx.toFixed(1)} ${by.toFixed(1)} Q${(bx + dir * len * .6).toFixed(1)} ${(by + 4).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} q${dir * 8} -6 ${dir * 2} -13`;
-    o += `<path d="${p}" stroke="${INK}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="${p}" stroke="#f08a3c" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
-  }
+  // pistils : petites touffes fines qui sortent du sommet des grappes
+  L.forEach(([x, y, rx, ry], i) => {
+    if (i % 2 && rnd() < .5) return;
+    const bx = x + (rnd() - .5) * rx * .5, by = y - ry * (.55 + rnd() * .2);
+    for (let h = 0; h < 3; h++) {
+      const dir = h - 1 || (rnd() < .5 ? -.25 : .25), len = 18 + rnd() * 9, ex = bx + dir * (12 + rnd() * 8), ey = by - len;
+      const p = `M${bx.toFixed(1)} ${by.toFixed(1)} C${(bx - dir * 4).toFixed(1)} ${(by - len * .45).toFixed(1)} ${(ex - dir * 10).toFixed(1)} ${(ey + 2).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} c${(dir * 6).toFixed(1)} 0 ${(dir * 8).toFixed(1)} 6 ${(dir * 3).toFixed(1)} 9`;
+      o += `<path d="${p}" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${p}" stroke="#f5953f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+  });
   return o;
 }
