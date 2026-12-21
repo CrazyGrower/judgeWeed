@@ -1,0 +1,13 @@
+services:
+  judgeweed:
+    build: .
+    container_name: judgeweed
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PORT=3000
+      - DB_PATH=/app/data/judgeweed.db
+      - ISLEY_URL=${ISLEY_URL}
+      - ISLEY_KEY=${ISLEY_KEY}
+      - PUBLIC_URL=${PUBLIC_URL}
+    restart: unless-stopped

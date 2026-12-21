@@ -1,0 +1,9 @@
+node_modules
+data
+.git
+.superpowers
+mockups
+docs
+test
+*.db*
+.env

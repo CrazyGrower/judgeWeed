@@ -209,7 +209,7 @@ textarea.field{resize:none;}
 .phc.on .rd{background:var(--sapin);}
 
 /* sélecteur en deux temps */
-.tabs{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:0 16px; background:rgba(255,255,255,.6); border-radius:16px;}
+.tabs{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:0 16px; background:#e6ebe6; border-radius:16px;}
 .tabs button{min-height:46px; border-radius:12px; text-align:center!important; font-size:16px; font-weight:600; color:var(--muted);}
 .tabs button.on{background:#fff; color:var(--sapin); box-shadow:0 1px 3px rgba(30,43,35,.12);}
 .tabs button small{font-weight:500; font-size:14px; margin-left:4px; opacity:.8;}
@@ -471,7 +471,10 @@ const S0 = () => ({
   isleyDown:false, noPhoto:false, sheet:null,
   ctx:{harvest:'lbb', method:'Joint', temp:190, days:7, company:'Seul', dose:null, by:'', date:''},
   aspect:{picks:['Compacte','Givré','Pistils orange'], givre:4, photo:'isley', shot:false},
-  pass:'bocal', sel:{}, val:{},
+  pass:'bocal',
+  sel:{'nez-bocal':{fams:['fruite','vegetal'],picks:['fruite|Agrumes'],open:null}, 'nez-effrite':{fams:['funk'],picks:['funk|Gaz / carburant'],open:null},
+       'bouche':{fams:['fruite','epice'],picks:['fruite|Agrumes','epice|Poivre'],open:null}, 'res-montee':{fams:['tete'],picks:['tete|Euphorique'],open:null}},
+  val:{'nez-int-bocal':'3','nez-int-effrite':'4','b-fidel':'4','b-texture':['Douce'],'b-persist':'Moyenne'},
   eff:{montee:{sl:[2,2,1],pow:2,t:'5-15 min'}, pic:{sl:[0,0,0],pow:0}, fin:{sl:[0,0,0],pow:0,duree:null,desc:null}},
   filled:{contexte:'done', aspect:'done', nez:'done', bouche:'done', montee:'done'},
   verdict:{note:0, usage:null, again:null, word:''},
@@ -688,7 +691,283 @@ SCREENS.aspect = () => {
   </div>${acts(['done','aspect','Suivant · nez'], ['skip','aspect'])}`;
 };
 
-/*@@SCREENS@@*/
+/* ---------- Nez ---------- */
+SCREENS.nez = () => {
+  const p = S.pass, key = 'nez-'+p, n = k => sel('nez-'+k).fams.length;
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${head('Au bocal, puis effrité · 3/8','Nez')}
+    <div class="tabs" style="margin-top:18px">
+      <button class="${p==='bocal'?'on':''}" ${A('pass','bocal')}>1 · Au bocal${n('bocal')?`<small>· ${n('bocal')}</small>`:''}</button>
+      <button class="${p==='effrite'?'on':''}" ${A('pass','effrite')}>2 · Effrité${n('effrite')?`<small>· ${n('effrite')}</small>`:''}</button></div>
+    ${h2('Familles','<span class="opt">plusieurs possibles</span>')}
+    ${selector(key, AROMES)}
+    <p class="hint">Une famille sans précision suffit : « fruité, sans plus ».</p>
+    ${h2('Intensité')}
+    <div class="sec">${scale('val', S.val['nez-int-'+p], ['discret','envahissant'], 'nez-int-'+p+'|')}</div>
+  </div>${acts(p==='bocal' ? ['pass','effrite','Effrité'] : ['done','nez','Suivant · bouche'], ['skip','nez'])}`;
+};
+
+/* ---------- Bouche ---------- */
+SCREENS.bouche = () => {
+  const v = S.val, smoked = S.ctx.method!=='Vapo';
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${head('Premières bouffées · 4/8','Bouche')}
+    ${h2('Arômes en bouche','<span class="opt">famille d\u2019abord</span>')}
+    ${selector('bouche', AROMES)}
+    ${h2('Fidélité au nez')}
+    <div class="sec">${scale('val', v['b-fidel'], ['rien à voir','identique'], 'b-fidel|')}</div>
+    ${h2('Texture','<span class="opt">plusieurs possibles</span>')}
+    <div class="sec">${checks('valm', ['Douce','Crémeuse','Sèche','Âpre / gratte','Piquante','Fait tousser'], v['b-texture'], 'b-texture|')}</div>
+    ${h2('Persistance')}
+    <div class="sec">${seg('val', v['b-persist'], ['Courte','Moyenne','Longue'], '', 'b-persist|')}</div>
+    ${smoked?`<details class="more"><summary>Combustion${v['b-cendre']?' · cendre '+v['b-cendre'].toLowerCase():''}</summary><div class="in">
+      <div><span>Couleur de la cendre</span>${seg('val', v['b-cendre'], ['Blanche','Grise','Noire'], '', 'b-cendre|')}</div>
+      <div><span>Régularité</span>${seg('val', v['b-regul'], ['Régulière','Irrégulière'], '', 'b-regul|')}</div></div></details>`:''}
+    <p class="hint">En validant — ou en passant — le minuteur démarre : ce sont tes premières bouffées.</p>
+  </div>${acts(['done','bouche','Lancer le minuteur'], ['skip','bouche'])}`;
+};
+
+/* ---------- Effet : montée / pic / fin ---------- */
+function effet(m){
+  const e = S.eff[m], M = MOMENTS[m];
+  const extra = m==='montee' ? `${h2('Délai de montée')}<div class="sec">${seg('mt', e.t, [['moins de 5 min','&lt; 5 min'],['5-15 min','5-15 min'],['plus de 15 min','&gt; 15 min']])}</div>`
+    : m==='fin' ? `<div class="sec f2"><div>${h2('Durée totale')}<div class="stepper"><button ${A('duree',-30)} aria-label="moins">−</button><b class="tnum">${e.duree===null?'—':dur(e.duree)}</b><button ${A('duree',30)} aria-label="plus">+</button></div></div>
+        <div>${h2('Descente')}${seg('desc', e.desc, ['Nette','Douce','Fatigue'])}</div></div>` : '';
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${head(`Effet · ${M.k} · ${M.n}/8`, M.l.replace('Effet · ','').replace(/^./, c=>c.toUpperCase()))}
+    ${h2('Où es-tu ?')}
+    ${[0,1,2].map(i=>slider('sl', i, e.sl[i]).replace(/data-v="/g, `data-v="${m}|`)).join('')}
+    ${h2('Puissance')}
+    <div class="sec">${scale('pow', e.pow, ['à peine','très fort'], m+'|')}</div>
+    ${extra}
+    ${h2('Ressentis','<span class="opt">famille d\u2019abord</span>')}
+    ${selector('res-'+m, RESSENTIS)}
+  </div>${acts(['done',m,'Enregistrer'], ['skip',m])}`;
+}
+const dur = min => Math.floor(min/60)+' h'+(min%60?' '+String(min%60).padStart(2,'0'):'');
+SCREENS.montee = () => effet('montee');
+SCREENS.pic = () => effet('pic');
+SCREENS.fin = () => effet('fin');
+
+/* ---------- Session en cours (tableau de bord, sans barre de progression) ---------- */
+SCREENS.session = () => {
+  const rows = stepRows(), h = cur();
+  const act = rows.find(r=>r.st==='now' || r.st==='late');
+  const nextLater = rows.find(r=>r.st==='later' && r.eff);
+  const banner = act ? (act.st==='now'
+      ? `<div class="remind now">${ico('i-bell')}C'est l'heure : ${act.l.toLowerCase().replace('effet · ','')}</div>`
+      : `<div class="remind late">${ico('i-wait')}${act.short} en retard : note-le quand même, ou passe.</div>`)
+    : nextLater ? `<div class="remind soft">${ico('i-bell')}Prochain rappel : ${nextLater.short.toLowerCase()} ${nextLater.s}</div>` : '';
+  const reste = rows.filter(r=>r.st!=='done' && r.st!=='skip').map(r=>r.short.toLowerCase());
+  const main = act ? ['go', act.scr, act.cta] : S.filled.verdict ? ['ficheCurrent', null, 'Voir la fiche'] : ['go','verdict','Verdict'];
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${blk()}<header class="ih sess" data-blk-end>
+      <div class="ihr"><button class="back" ${A('back')} aria-label="Retour">${ico('i-back')}</button></div>
+      <div class="top" style="margin-top:6px"><div class="th">${pic(h,92,92,true)}</div>
+        <div><div class="k">Session en cours</div><div class="n">${h.name}</div><div class="m">${S.ctx.method||'Méthode non notée'} · bouche à ${hhmm(S.mouthMin)}</div></div></div>
+      <div class="bigt"><span class="t tnum" data-t="el">${mmss(S.elapsed)}</span><span class="l">depuis la bouche<small>${reste.length?'reste : '+reste.join(' · '):'tout est noté'}</small></span></div>
+    </header>
+    <div style="height:16px"></div>
+    ${banner}
+    ${h2('Les étapes')}
+    <div class="pod">${rows.map(r=>`<button class="stp ${r.st}" ${A('go',r.scr)}>
+      <span class="dot">${r.st==='done'?ico('i-check'):''}</span>
+      <span class="pn"><b>${r.l}</b><i>${r.s}</i></span><span class="chev"></span></button>`).join('')}</div>
+    <p class="hint">Tu peux fermer le téléphone : tout est enregistré au fil de la saisie. En rouvrant l'app, tu reviens ici.</p>
+  </div>${acts(main, ['go','accueil','Plus tard'])}`;
+};
+
+/* ---------- Verdict ---------- */
+SCREENS.verdict = () => {
+  const v = S.verdict, other = isOther();
+  const sendTxt = other ? `Noté par ${esc(S.ctx.by)} : rien n'est envoyé à Isley.` : v.note ? 'Valider envoie la note à Isley (smoke report de la récolte).' : 'Sans note, rien n\u2019est envoyé à Isley.';
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${head('À la fin · 8/8','Verdict')}
+    ${h2('Note globale', other?'':'<span class="opt">celle qui part dans Isley</span>')}
+    <div class="sec"><div class="card"><div class="bigstars">${[1,2,3,4,5].map(n=>`<button class="${n<=v.note?'on':''}" ${A('note',n)} aria-label="${n} sur 5"><svg viewBox="0 0 24 24"><path d="${STAR}"/></svg></button>`).join('')}</div>
+      <div class="notev">${v.note?`<b>${v.note}</b> sur 5`:'touche une étoile'}</div></div></div>
+    ${h2('Pour quand ?')}
+    <div class="sec">${seg('usage', v.usage, ['Journée',['Fonctionnel','Fonction&shy;nel'],'Soirée','Coucher'])}</div>
+    ${h2('Je la recultiverais')}
+    <div class="sec">${seg('again', v.again, ['Oui','Peut-être','Non'])}</div>
+    ${h2('Un mot pour la résumer')}
+    <div class="sec"><input class="field" data-in="word" value="${esc(v.word)}" placeholder="ex. « bonbon gazeux »" maxlength="30"></div>
+    <details class="more"><summary>Texte libre</summary><div class="in"><textarea class="field" rows="3" placeholder="Facultatif"></textarea></div></details>
+    <p class="hint">${sendTxt}</p>
+  </div>${acts(['send', null, v.note && !other ? 'Valider · Isley' : 'Valider'], ['go','session','Plus tard'])}`;
+};
+
+/* ---------- Fiche ---------- */
+function currentFiche(){
+  const h = cur(), v = S.verdict, famsOf = key => { const st = S.sel[key]; if(!st || !st.fams.length) return null; const o={};
+    st.fams.forEach(k=>{ const all=[...AROMES,...RESSENTIS], f=all.find(x=>x.k===k); o[f.l] = st.picks.filter(p=>p.startsWith(k+'|')).map(p=>p.split('|')[1]); }); return o; };
+  const nez = [['bocal','Au bocal'],['effrite','Effrité']].map(([k,l])=>{ const f=famsOf('nez-'+k); return f ? {pass:l, int:+S.val['nez-int-'+k]||0, fams:f} : null; }).filter(Boolean);
+  const bf = famsOf('bouche'), tex = S.val['b-texture']||[];
+  const ce = [S.val['b-cendre'], S.val['b-regul']].filter(Boolean).map(x=>x.toLowerCase()).join(', ');
+  const ress = Object.entries(famsOf('res-pic') || famsOf('res-montee') || {}).flatMap(([k,a])=>a.length?a:[k+' · sans plus']);
+  const any = m => S.eff[m].sl.some(Boolean);
+  return {h:h.id, cur:true, date:`${DAYTXT} · 20:28`, method: S.ctx.method==='Vapo' ? `Vapo ${S.ctx.temp} °C` : S.ctx.method, days:S.ctx.days, company:S.ctx.company,
+    note:v.note, word:v.word, usage:v.usage, again:v.again, aspect:S.aspect.picks, givre:S.aspect.givre, photo: S.aspect.photo==='new' ? 'neuve' : null,
+    nez, bouche: (bf||S.val['b-fidel']||tex.length) ? {fams:bf||{}, fidel:+S.val['b-fidel']||0, texture:tex.join(', '), persist:S.val['b-persist'], cendre:ce} : null,
+    effet:{montee:S.eff.montee.sl, pic:S.eff.pic.sl, fin:S.eff.fin.sl}, hasEff: any('montee')||any('pic')||any('fin')||S.eff.pic.pow,
+    power:{montee:S.eff.montee.pow, pic:S.eff.pic.pow, fin:S.eff.fin.pow}, ress, monteeT:S.eff.montee.t, duree:S.eff.fin.duree!==null?dur(S.eff.fin.duree):null, descente:S.eff.fin.desc,
+    isley: S.isl.current || {st: (v.note && !isOther()) ? 'sending' : 'none'}};
+}
+const famList = fams => Object.entries(fams).map(([k,v])=>`<span class="tag"><b>${k}</b>${v.length?' · '+v.join(', '):' · sans plus'}</span>`).join('');
+const CHART_COL = ['#2d5a43','#e0a100','#9a7fb4'];
+function chart(effet){
+  const W=320, Hh=112, xs=[44,160,276], y=v=>12+(v-1)*(Hh-24)/4, ms=['montee','pic','fin'];
+  const lines = [0,1,2].map(i=>{ const pts = ms.map((m,j)=>effet[m][i]?[xs[j],y(effet[m][i])]:null).filter(Boolean);
+    return `<polyline class="c" stroke="${CHART_COL[i]}" points="${pts.map(p=>p.join(',')).join(' ')}"/>`+pts.map(p=>`<circle class="c" stroke="${CHART_COL[i]}" cx="${p[0]}" cy="${p[1]}" r="4.5"/>`).join(''); }).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${Hh+24}" role="img" aria-label="Évolution des trois curseurs sur montée, pic et fin">
+    ${[1,2,3,4,5].map(v=>`<line class="grid" x1="30" x2="${W-14}" y1="${y(v)}" y2="${y(v)}"/>`).join('')}
+    <text x="2" y="${y(1)+4}">1</text><text x="2" y="${y(5)+4}">5</text>
+    ${lines}${['montée','pic','fin'].map((m,j)=>`<text x="${xs[j]}" y="${Hh+18}" text-anchor="middle">${m}</text>`).join('')}</svg>
+    <div class="lgd">${SLIDERS.map((s,i)=>`<span><i style="background:${CHART_COL[i]}"></i>${s[0]} → ${s[1]}</span>`).join('')}</div>`;
+}
+SCREENS.fiche = () => {
+  const f = S.fiche==='current' ? currentFiche() : Object.assign({}, FICHES[S.fiche], {isley: S.isl[S.fiche] || FICHES[S.fiche].isley});
+  const h = H(f.h), is = f.isley;
+  const img = f.photo ? `<canvas data-photo="${f.photo}" data-thumb="0" width="716" height="416"></canvas>` : photoKey(h) ? pic(h,358,208) : '';
+  const isl = is.st==='sent' ? `<div class="isl ok"><b>${ico('i-check')}Envoyé à Isley · smoke report #${is.id}</b><span>Une correction mettra à jour ce même report.</span></div>`
+    : is.st==='sending' ? `<div class="isl ok"><b>${ico('i-wait')}Envoi à Isley…</b></div>`
+    : is.st==='pending' ? `<div class="isl wait"><b>${ico('i-wait')}Isley injoignable · en attente</b><span>La dégustation est enregistrée ; l'envoi sera rejoué tout seul.</span><button class="retry" ${A('retry')}>Réessayer</button></div>`
+    : `<div class="isl none"><b>Pas d'envoi à Isley</b><span>${isOther() && f.cur ? 'Avis d\u2019une autre personne : il reste ici.' : 'Aucune note de verdict : rien n\u2019est envoyé.'}</span></div>`;
+  const meta = [f.date, affinage(h)+' j d\u2019affinage', f.method, f.days!==null&&f.days!==undefined?f.days+' j sans fumer':null, f.company].filter(Boolean).join(' · ');
+  const tags = [f.usage, f.again?'Recultiver : '+f.again.toLowerCase():null].filter(Boolean);
+  const sec = (t, body) => `${h2(t)}<div class="card fs">${body}</div>`;
+  const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><b>${v}</b></div>` : '';
+  const eff = f.hasEff===undefined || f.hasEff;
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${blk()}<header class="ih" style="padding-bottom:12px"><div class="ihr"><button class="back" ${A('back')} aria-label="Retour">${ico('i-back')}</button></div>
+      <div class="k">Fiche de dégustation</div></header>
+    <div class="hero">
+      <div class="img ${img?'':'draw'}" data-blk-end="mid">${img || pic(h,358,208,false,110)}${img?`<span class="src">${ico('i-cam')}${f.photo?'nouvelle photo':'photo Isley'}</span>`:'<span class="src">sans photo</span>'}</div>
+      <div class="r">${f.note?`<b>${fmt(f.note)}</b>${stars(f.note,22)}`:'<span class="pl">sans note</span>'}</div>
+      <div class="n">${h.name}</div>${f.word?`<div class="w">« ${esc(f.word)} »</div>`:''}
+      <div class="m">${meta}</div>
+      ${tags.length?`<div class="tags">${tags.map(t=>`<span class="tag strong">${t}</span>`).join('')}</div>`:''}
+    </div>
+    ${isl}
+    ${f.aspect.length||f.givre ? sec('Aspect', `${f.aspect.length?`<div class="kv col"><div class="tags" style="margin-top:0">${f.aspect.map(a=>`<span class="tag">${a}</span>`).join('')}</div></div>`:''}${f.givre?`<div class="kv"><span>Givre</span>${stars(f.givre,16)}</div>`:''}`) : ''}
+    ${f.nez.length ? sec('Nez', f.nez.map(n=>`<div class="kv col"><span>${n.pass}${n.int?' · intensité '+n.int+'/5':''}</span><div class="tags">${famList(n.fams)}</div></div>`).join('')) : ''}
+    ${f.bouche ? sec('Bouche', `${Object.keys(f.bouche.fams).length?`<div class="kv col"><div class="tags" style="margin-top:0">${famList(f.bouche.fams)}</div></div>`:''}
+      ${f.bouche.fidel?`<div class="kv"><span>Fidélité au nez</span>${stars(f.bouche.fidel,16)}</div>`:''}${kv('Texture',f.bouche.texture)}${kv('Persistance',f.bouche.persist)}${kv('Cendre',f.bouche.cendre)}`) : ''}
+    ${eff ? sec('Effet', `${chart(f.effet)}${kv('Puissance', ['montee','pic','fin'].filter(m=>f.power[m]).map(m=>(m==='montee'?'montée':m)+' '+f.power[m]).join(' · '))}
+      ${f.ress.length?`<div class="kv col"><span>Ressentis au pic</span><div class="tags">${f.ress.map(r=>`<span class="tag">${r}</span>`).join('')}</div></div>`:''}
+      ${kv('Montée', f.monteeT)}${kv('Durée · descente', [f.duree, f.descente].filter(Boolean).join(' · '))}`) : ''}
+    <div style="height:8px"></div>
+  </div>${acts(['go','accueil','Accueil',false,false], ['corriger',null,'Corriger'])}`;
+};
+
+/* ---------- À l'aveugle : « le nom dans le carton » ---------- */
+const ORDER = ['A','B','B','A'];
+const bhead = (n, title, sub, back=true) => head(`À l\u2019aveugle · ${n}`, title, {h:null, timer:false, sub: sub?`<span>${sub}</span>`:'', noBack:!back});
+SCREENS.aveugle = () => {
+  const b = S.blind, two = b.pick.length===2;
+  const list = HARVESTS.map(h=>`<button class="hv ${b.pick.includes(h.id)?'on':''}" ${A('bpick',h.id)}>
+      <span class="pth">${pic(h,48,48,true,24)}</span><span class="pn"><b>${h.name}</b><i>${affinage(h)} j d'affinage</i></span><span class="rd"></span></button>`).join('');
+  const clash = two && H(b.pick[0]).name[0]===H(b.pick[1]).name[0];
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${bhead('1/6','Deux récoltes','Uniquement le joint : nez à cru, puis bouche. Pas d\u2019aspect, pas d\u2019effet.')}
+    ${h2('Choisis-en deux', `<span class="opt">${b.pick.length}/2</span>`)}
+    <div class="sec"><div class="card">${list}</div></div>
+    ${two?`${h2('Initiale à écrire dans chaque carton')}
+    <div class="sec"><div class="card">${b.pick.map((id,i)=>`<div class="ini"><input data-in="ini${i}" value="${esc(b.ini[i])}" maxlength="2" aria-label="Initiale de ${esc(H(id).name)}"><span class="pn"><b>${H(id).name}</b></span></div>`).join('')}</div>
+    ${clash?`<p class="note">Les deux commencent par la même lettre : <b>1</b> et <b>2</b> à la place. Modifiables.</p>`:''}</div>`:''}
+    <p class="hint">L'app ne saura jamais lequel est lequel : le secret reste dans le carton jusqu'à ce que tu le révèles.</p>
+  </div>${acts(['go','carton','Préparer les cartons', !two], ['go','accueil','Annuler'])}`;
+};
+function cartonSvg(letter){
+  return `<svg class="carton" viewBox="0 0 340 158" role="img" aria-label="Carton déplié : initiale au milieu de la face intérieure, au crayon">
+    <text x="12" y="16" font-size="14" fill="#56655b">bord : jamais</text><text x="328" y="16" font-size="14" fill="#56655b" text-anchor="end">s'enroule →</text>
+    <rect x="10" y="28" width="320" height="80" rx="6" fill="#fff" stroke="#cdd6ce" stroke-width="1.5"/>
+    ${[32,54,76,98].map(x=>`<line x1="${x}" y1="28" x2="${x}" y2="108" stroke="#b9c6bd" stroke-width="1.4" stroke-dasharray="4 3"/>`).join('')}
+    <rect x="168" y="40" width="88" height="56" rx="9" fill="#cfe8d7" fill-opacity=".55" stroke="#2d5a43" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <text x="212" y="83" text-anchor="middle" font-size="36" fill="#4d5752" font-family="'Bradley Hand','Segoe Print','Comic Sans MS',cursive">${esc(letter)}</text>
+    <text x="54" y="130" text-anchor="middle" font-size="14" fill="#56655b">plis · côté bouche</text>
+    <text x="212" y="130" text-anchor="middle" font-size="14" fill="#2d5a43" font-weight="600">ici · au crayon</text>
+    <text x="212" y="149" text-anchor="middle" font-size="14" fill="#56655b">face intérieure</text></svg>`;
+}
+SCREENS.carton = () => {
+  const b = S.blind, i = b.carton, h = H(b.pick[i]);
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${head('À l\u2019aveugle · 2/6', `Carton ${i+1} sur 2`, {h, timer:false})}
+    ${h2('Écris « '+esc(b.ini[i])+' » avant de rouler')}
+    <div class="sec"><div class="card" style="padding:14px 10px 8px">${cartonSvg(b.ini[i])}</div></div>
+    <ul class="rules card"><li><b>Au milieu</b>, pas au bord : rien ne se lit par le trou du filtre.</li>
+      <li><b>Face intérieure</b> : celle qui finit dans la spirale.</li><li><b>Au crayon</b>, trait léger, jamais près des plis côté bouche.</li></ul>
+  </div>${acts(['cartonok', i, `« ${esc(b.ini[i])} » écrit · rouler`], ['back',null,'Retour'])}`;
+};
+SCREENS.melange = () => `${sbar()}<div class="scroll" id="scroll">
+    ${bhead('3/6','Mélange','Deux joints roulés, identiques.')}
+    <div class="ritual card" style="margin-top:22px">${ico('i-shuffle')}<p><b>Mélange les deux joints, les yeux fermés.</b></p>
+      <p>Puis écris <span class="ab">A</span> sur l'un et <span class="ab">B</span> sur l'autre, sur le papier, près du bout.</p></div>
+    <p class="hint">L'app ne connaît pas la correspondance ; toi non plus, maintenant.</p>
+  </div>${acts(['go','passages','A et B écrits'], ['back',null,'Retour'])}`;
+SCREENS.passages = () => {
+  const b = S.blind, p = b.pass, L = ORDER[p];
+  const state = w => { const n = sel(`bl-${L}-${w}`).fams.length, second = ORDER.indexOf(L)!==p;
+    return n ? `<i>${second?'à compléter':'noté'} · ${n} famille${n>1?'s':''}</i>` : `<i class="todo">${second?'vide · à remplir':'à faire'}</i>`; };
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${bhead('4/6', `Passage ${p+1} sur 4`, 'Nez à cru, joint non allumé, puis bouche.')}
+    <div style="height:18px"></div>
+    <div class="abba">${ORDER.map((x,i)=>`<span class="${b.done[i]?'done':''} ${i===p?'cur':''}">${x}<small>${b.done[i]?'fait':i===p?'en cours':''}</small></span>`).join('')}</div>
+    ${h2('Échantillon '+L)}
+    <div class="pass2">
+      <button class="big" ${A('blindnose', L+'|nez')}><span><b>Nez à cru</b><small>joint non allumé</small></span>${state('nez')}</button>
+      <button class="big" ${A('blindnose', L+'|bouche')}><span><b>Bouche</b><small>premières bouffées</small></span>${state('bouche')}</button></div>
+    <p class="hint">Une seule fiche par échantillon : au 2ᵉ passage, tu complètes ou tu corriges.</p>
+  </div>${acts(['bpass', null, p<3 ? `Passage suivant · ${ORDER[p+1]}` : 'Fin des passages'], ['bpass','skip'])}`;
+};
+SCREENS.echantillon = () => {
+  const b = S.blind, key = `bl-${b.sample}-${b.what}`, nez = b.what==='nez';
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${bhead(`passage ${b.pass+1}/4`, 'Échantillon '+b.sample, nez ? 'Nez à cru : joint non allumé.' : 'Bouche : premières bouffées.')}
+    ${h2(nez?'Ce que tu sens':'Ce que tu goûtes','<span class="opt">famille d\u2019abord</span>')}
+    ${selector(key, AROMES)}
+    ${h2('Intensité')}
+    <div class="sec">${scale('val', S.val[key+'-int'], ['discret','envahissant'], key+'-int|')}</div>
+  </div>${acts(['back',null,'Enregistrer'], ['back',null,'Passer'])}`;
+};
+SCREENS.preference = () => {
+  const b = S.blind;
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${bhead('5/6','Je préfère…','Avant de dérouler les cartons.')}
+    <div style="height:22px"></div>
+    <div class="pref">${[['A','A','échantillon'],['Égalité','=','égalité'],['B','B','échantillon']].map(([v,l,s])=>`<button class="${b.pref===v?'on':''} ${v==='Égalité'?'eq':''}" ${A('pref',v)}><b>${v==='Égalité'?'Égalité':l}</b>${v==='Égalité'?'':`<small>${s}</small>`}</button>`).join('')}</div>
+  </div>${acts(['go','reveler','Révéler'], ['go','reveler','Passer'])}`;
+};
+SCREENS.reveler = () => {
+  const b = S.blind;
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${bhead('6/6','Révéler','')}
+    <div class="ritual card" style="margin-top:22px">${ico('i-unroll')}<p><b>Déroule les cartons.</b></p><p>Quelle initiale porte le joint <span class="ab">A</span> ?</p></div>
+    <div style="height:14px"></div>
+    <div class="pref two">${b.ini.map((x,i)=>`<button class="${b.a===i?'on':''}" ${A('reveal',i)}><b>A = ${esc(x)}</b><small>${H(b.pick[i]).name}</small></button>`).join('')}</div>
+    ${b.a!==null?`<p class="hint" style="text-align:center">Donc <b style="color:var(--ink)">B = ${esc(b.ini[1-b.a])}</b> · ${H(b.pick[1-b.a]).name}</p>`:''}
+  </div>${acts(['go','confrontation','Confronter', b.a===null], ['back',null,'Retour'])}`;
+};
+SCREENS.confrontation = () => {
+  const b = S.blind, ai = b.a===null ? 0 : b.a;
+  const blindFam = (L, w, dflt) => { const st = sel(`bl-${L}-${w}`); if(!st.fams.length) return dflt;
+    return st.fams.map(k=>{ const f=AROMES.find(x=>x.k===k), p=st.picks.filter(x=>x.startsWith(k+'|')).map(x=>x.split('|')[1]); return p.length? p.join(', ') : f.l; }).join(', '); };
+  const normal = { mwhs:{d:'28/12', note:4, asp:'compacte, givrée', nez:'Crémeux, Gaz'}, lbb:{d:'29/12', note:4, asp:'aérée, pistils orange', nez:'Agrumes, Végétal'},
+    osmh2:{d:'14/12', note:3.5, asp:'aérée, queues de renard', nez:'Mangue, Encens'}, osmh1:null, pp1:{d:'29/11', note:3, asp:'compacte, violette', nez:'Raisin'} };
+  const col = (L, idx, dn, db) => { const h = H(b.pick[idx]), n = normal[h.id], pref = b.pref===L;
+    return `<div class="col ${pref?'pref':''}"><div class="L">${L}</div>${pref?'<span class="pb">préférée</span>':''}
+      <div class="nm">${h.name}</div>
+      <div class="h">En aveugle</div><div class="v"><span>Nez :</span> ${blindFam(L,'nez',dn)}</div><div class="v"><span>Bouche :</span> ${blindFam(L,'bouche',db)}</div>
+      <div class="h">Session normale</div>${n?`<div class="v">${n.d} · ${stars(n.note,13)}</div><div class="v"><span>Aspect :</span> ${n.asp}</div><div class="v"><span>Nez :</span> ${n.nez}</div>`:'<div class="v"><span>pas encore dégustée</span></div>'}</div>`; };
+  const pl = b.pref==='Égalité' ? 'égalité' : b.pref ? b.pref+' · '+H(b.pick[b.pref==='A'?ai:1-ai]).name : 'pas de préférence';
+  return `${sbar()}<div class="scroll" id="scroll">
+    ${bhead('résultat','Confrontation', `${DAYTXT} · préférence : <b>${pl}</b>`)}
+    <div style="height:18px"></div>
+    <div class="vs">${col('A', ai, 'Sucré, Funk', 'Crémeux')}${col('B', 1-ai, 'Fruité, Épicé & terre', 'Agrumes, Poivre')}</div>
+    <p class="hint">Rien n'est envoyé à Isley pour une session à l'aveugle.</p>
+  </div>${acts(['blinddone',null,'Terminer',false,false], null)}`;
+};
+
 
 /* ================= Rendu ================= */
 let photoCache = {};
@@ -714,8 +993,8 @@ function render(keep){
   const ns = $('#scroll'); if(ns) ns.scrollTop = y;
   document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on', a.dataset.nav===S.navKey));
 }
-function go(s, keepHist){ if(s!==S.screen && !keepHist) S.hist.push(S.screen); S.screen=s; S.navKey=s; S.sheet=null;
-  history.replaceState(null,'','#'+s); render(false); }
+function go(s, keepHist, key){ if(s!==S.screen && !keepHist) S.hist.push(S.screen); S.screen=s; S.navKey=key||s; S.sheet=null;
+  history.replaceState(null,'','#'+S.navKey); render(false); }
 function toast(msg, btn){
   const t = $('#toast'); if(!t) return;
   t.innerHTML = `<span>${msg}</span>${btn?`<button ${A(btn[0],btn[1])}>${btn[2]}</button>`:''}`;
@@ -773,7 +1052,128 @@ document.addEventListener('input', e => { const k = e.target.dataset.in; if(!k) 
   else if(k.startsWith('ini')) S.blind.ini[+k.slice(3)] = e.target.value.toUpperCase().slice(0,2);
 });
 
-/*@@LOGIC@@*/
+/* ================= Logique du parcours ================= */
+function isOther(){ const b = (S.ctx.by||'').trim().toLowerCase(); return b && b!=='moi'; }
+function fresh(withHarvest){
+  const keep = {isleyDown:S.isleyDown, noPhoto:S.noPhoto, isl:S.isl};
+  S = Object.assign(S0(), keep, {live:false, elapsed:0, mouthMin:20*60+28,
+    ctx:{harvest:withHarvest||null, method:withHarvest?'Joint':null, temp:190, days:withHarvest?7:null, company:withHarvest?'Seul':null, dose:null, by:'', date:''},
+    aspect:{picks:[], givre:0, photo: withHarvest && H(withHarvest).photo ? 'isley' : null, shot:false}, sel:{}, val:{},
+    eff:{montee:{sl:[0,0,0],pow:0,t:null}, pic:{sl:[0,0,0],pow:0}, fin:{sl:[0,0,0],pow:0,duree:null,desc:null}},
+    filled: withHarvest ? {contexte:'done'} : {}});
+}
+function demoSession(){ const keep = {isleyDown:S.isleyDown, noPhoto:S.noPhoto, isl:S.isl}; S = Object.assign(S0(), keep); }
+function startTimer(){
+  S.mouthMin += Math.max(6, Math.floor(S.elapsed/60)); S.elapsed = 0; S.live = true; S.notified = false;
+  ['montee','pic','fin','verdict'].forEach(k=>delete S.filled[k]);
+}
+function doneStep(step, how){
+  if(step==='aspect'){ S.filled.aspect=how; S.pass='bocal'; go('nez'); if(how==='skip') toast('Aspect passé : il reste remplissable depuis la session'); return; }
+  if(step==='nez'){ S.filled.nez=how; go('bouche'); if(how==='skip') toast('Nez passé : il reste remplissable'); return; }
+  if(step==='bouche'){ S.filled.bouche=how; startTimer(); S.hist=['accueil']; go('session', true); toast('Minuteur lancé · rappels à +15 et +45 min'); return; }
+  if(MOMENTS[step]){
+    if(how==='done') S.filled[step]='done';
+    S.hist=['accueil']; go('session', true);
+    toast(how==='done' ? MOMENTS[step].l.replace('Effet · ','').replace(/^./,c=>c.toUpperCase())+' enregistré'+(step==='fin'?'e':'') : 'Passé : l\u2019étape reste ouverte ici');
+  }
+}
+/* fenêtres « plus tard / maintenant / en retard » (parcours §4) */
+function stepRows(){
+  const e = S.elapsed/60, f = S.filled, R = [];
+  const base = (k, l, scr, sDone) => ({k, l, short:l, scr, st: f[k]==='done' ? 'done' : 'skip', s: f[k]==='done' ? sDone : 'passé · à remplir'});
+  R.push(base('contexte','Contexte','contexte','fait'), base('aspect','Aspect','aspect', S.aspect.photo==='new'?'fait · nouvelle photo':'fait'),
+         base('nez','Nez','nez','bocal + effrité'), base('bouche','Bouche','bouche', hhmm(S.mouthMin)+' · départ du minuteur'));
+  const eff = (k, short, cta, w) => { const r = {k, l:'Effet · '+short.toLowerCase(), short, scr:k, cta, eff:true};
+    if(f[k]==='done') return Object.assign(r, {st:'done', s:'fait'});
+    return Object.assign(r, w()); };
+  R.push(eff('montee','Montée','Noter la montée', () => f.pic==='done' ? {st:'skip', s:'passée · le pic est noté'}
+      : e < 12 ? {st:'later', s:`dans ${Math.ceil(15-e)} min`} : e <= 30 ? {st:'now', s:'maintenant'} : {st:'late', s:'en retard · encore utile'}));
+  R.push(eff('pic','Pic','Noter le pic', () => e < 40 ? {st:'later', s:`dans ${Math.ceil(45-e)} min`} : e <= 75 ? {st:'now', s:'maintenant'}
+      : {st:'late', s:`en retard de ${Math.floor(e-45)} min · encore utile`}));
+  R.push(eff('fin','Fin','Noter la fin', () => e < 120 ? {st:'later', s:'à la fin de l\u2019effet, ou demain matin'} : {st:'now', s:'maintenant, ou demain matin'}));
+  R.push({k:'verdict', l:'Verdict', short:'Verdict', scr:'verdict', st: f.verdict ? 'done' : 'later', s: f.verdict ? 'validé' : 'quand tu veux, même avant la fin'});
+  return R;
+}
+function nextLabel(){
+  const rows = stepRows(), a = rows.find(r=>r.st==='now'||r.st==='late');
+  if(a) return a.short.toLowerCase()+' à noter maintenant';
+  const l = rows.find(r=>r.st==='later' && r.eff); return l ? l.short.toLowerCase()+' '+l.s : 'verdict à donner';
+}
+const sheetLive = () => `<div class="sheet" data-a="closeSheet"><div class="in" data-a="noop">
+  <h3>Une session est en cours</h3><p>${cur().name} · ${mmss(S.elapsed)} depuis la bouche. Une seule session à la fois : la clore garde tout ce qui est déjà noté.</p>
+  <div class="col2"><button class="btn p" data-a="closeAndNew">La clore et commencer</button><button class="btn s txt" data-a="go" data-v="session">Y retourner</button></div></div></div>`;
+const sheetFix = () => `<div class="sheet" data-a="closeSheet"><div class="in" data-a="noop">
+  <h3>Corriger</h3><p>L'étape se rouvre avec ses réponses. ${S.fiche==='current'||FICHES[S.fiche]?.isley.st==='sent'?'Le smoke report d\u2019Isley est mis à jour, sans en créer un autre.':''}</p>
+  <div class="pod" style="margin:0">${[['contexte','Contexte'],['aspect','Aspect'],['nez','Nez'],['bouche','Bouche'],['pic','Effet · pic'],['verdict','Verdict']].map(([s,l])=>`<button class="stp" ${A('fixgo',s)}><span class="pn"><b>${l}</b></span><span class="chev"></span></button>`).join('')}</div></div></div>`;
+function sendIsley(id){
+  S.isl[id] = {st:'sending'}; render(true);
+  setTimeout(()=>{ S.isl[id] = S.isleyDown ? {st:'pending'} : {st:'sent', id: id==='current'?231:(FICHES[id]?.isley.id||205)};
+    if(S.screen==='fiche') render(true); if(S.isleyDown) toast('Toujours injoignable · nouvel essai automatique dans 10 min'); }, 1100);
+}
+Object.assign(ACT, {
+  noop: () => {},
+  pass: v => { S.pass=v; render(false); },
+  sl: v => { const [m,i,n]=v.split('|'); const a=S.eff[m].sl; a[+i] = a[+i]===+n ? 0 : +n; render(true); },
+  pow: v => { const [m,n]=v.split('|'); S.eff[m].pow = S.eff[m].pow===+n ? 0 : +n; render(true); },
+  mt: v => { S.eff.montee.t = S.eff.montee.t===v ? null : v; render(true); },
+  duree: v => { const d=S.eff.fin.duree; S.eff.fin.duree = d===null ? 120 : Math.max(30, d+(+v)); render(true); },
+  desc: v => { S.eff.fin.desc = S.eff.fin.desc===v ? null : v; render(true); },
+  note: v => { S.verdict.note = S.verdict.note===+v ? 0 : +v; render(true); },
+  usage: v => { S.verdict.usage = S.verdict.usage===v ? null : v; render(true); },
+  again: v => { S.verdict.again = S.verdict.again===v ? null : v; render(true); },
+  send: () => { S.filled.verdict='done'; S.fiche='current'; S.hist=['accueil'];
+    if(!S.verdict.note || isOther()){ S.isl.current={st:'none'}; go('fiche', true); return; }
+    go('fiche', true); sendIsley('current'); },
+  ficheCurrent: () => { S.fiche='current'; go('fiche'); },
+  fiche: v => { S.fiche=v; go('fiche'); },
+  retry: () => sendIsley(S.fiche),
+  corriger: () => { S.sheet = sheetFix; render(true); },
+  fixgo: v => { if(S.fiche!=='current') { const id=S.fiche; demoSession(); S.isl[id]=S.isl[id]; }
+    go(v); toast('Correction : les réponses sont reprises telles quelles'); },
+  bpick: v => { const b=S.blind; if(b.pick.includes(v)) toggle(b.pick, v); else { if(b.pick.length===2) b.pick.shift(); b.pick.push(v); }
+    const n = b.pick.map(id=>H(id).name[0].toUpperCase());
+    b.ini = b.pick.length===2 && n[0]===n[1] ? ['1','2'] : n; render(true); },
+  cartonok: v => { if(+v===0){ S.blind.carton=1; S.hist.push('carton'); render(false); } else go('melange'); },
+  blindnose: v => { const [s,w]=v.split('|'); S.blind.sample=s; S.blind.what=w; go('echantillon'); },
+  bpass: v => { const b=S.blind; if(v!=='skip') b.done[b.pass]=true; else toast('Passage '+ORDER[b.pass]+' passé'); if(b.pass<3){ b.pass++; render(false); } else go('preference'); },
+  pref: v => { S.blind.pref = S.blind.pref===v ? null : v; render(true); },
+  reveal: v => { S.blind.a=+v; render(true); },
+  blinddone: () => { S.blind = S0().blind; S.hist=[]; go('accueil', true); toast('Confrontation enregistrée · rien n\u2019est envoyé à Isley'); }
+});
+
+/* navigation de démonstration : chaque écran avec un état cohérent */
+const NAV = {
+  'nav-normal': [['accueil','Accueil'],['contexte','Contexte'],['aspect','Aspect'],['nez','Nez'],['bouche','Bouche'],['session','Session en cours'],['montee','Effet · montée'],['pic','Effet · pic'],['fin','Effet · fin'],['verdict','Verdict']],
+  'nav-fiche': [['fiche','Envoyée à Isley'],['fiche-attente','En attente · réessayer'],['fiche-sans-envoi','Pas d\u2019envoi']],
+  'nav-blind': [['aveugle','Deux récoltes'],['carton','Le nom dans le carton'],['melange','Mélange'],['passages','Passages A·B·B·A'],['echantillon','Échantillon A · nez'],['preference','Préférence'],['reveler','Révéler'],['confrontation','Confrontation']]
+};
+Object.entries(NAV).forEach(([id,list])=>{ document.getElementById(id).innerHTML = list.map(([k,l])=>`<button data-a="navgo" data-v="${k}" data-nav="${k}">${l}<small>#${k}</small></button>`).join(''); });
+function navTo(k){
+  S.sheet = null;
+  if(k==='contexte'){ fresh(); S.hist=['accueil']; return go('contexte', true); }
+  if(['aspect','nez','bouche'].includes(k)){ if(S.live || !S.ctx.harvest) fresh('lbb'); if(k==='nez') S.pass='bocal';
+    S.hist = ['accueil','contexte','aspect','nez'].slice(0, ['contexte','aspect','nez','bouche'].indexOf(k)+1); return go(k, true); }
+  if(['session','montee','pic','fin','verdict'].includes(k)){ if(!S.live) demoSession(); S.hist = k==='session' ? ['accueil'] : ['accueil','session']; return go(k, true); }
+  if(k==='fiche'){ S.fiche='mwhs'; S.isl.mwhs={st:'sent', id:212}; S.hist=['accueil']; return go('fiche', true, 'fiche'); }
+  if(k==='fiche-attente'){ S.fiche='osmh2'; S.isl.osmh2={st:'pending'}; S.hist=['accueil']; return go('fiche', true, 'fiche-attente'); }
+  if(k==='fiche-sans-envoi'){ if(!S.live) demoSession(); S.fiche='current'; S.verdict.note=0; S.filled.verdict='done'; S.isl.current={st:'none'}; S.hist=['accueil']; return go('fiche', true, 'fiche-sans-envoi'); }
+  const b = S.blind, flow = ['aveugle','carton','melange','passages','echantillon','preference','reveler','confrontation'];
+  if(flow.includes(k)){
+    const i = flow.indexOf(k);
+    if(i===0){ S.blind = S0().blind; S.blind.pick=[]; S.blind.ini=[]; }
+    if(i>=1 && b.pick.length<2){ b.pick=['mwhs','lbb']; b.ini=['M','L']; }
+    if(k==='carton') b.carton=0;
+    if(k==='passages' || k==='echantillon'){ b.pass = Math.min(b.pass, 3); }
+    if(k==='echantillon'){ b.sample=ORDER[b.pass]; b.what='nez'; }
+    if(i>=5) b.done=[true,true,true,true];
+    if(k==='confrontation'){ if(b.a===null) b.a=0; if(!b.pref) b.pref='A'; }
+    S.hist = ['accueil', ...flow.slice(0, i).filter(x=>x!=='echantillon')];
+    if(k==='echantillon') S.hist = ['accueil','aveugle','carton','melange','passages'];
+    return go(k, true, k);
+  }
+  S.hist=[]; go('accueil', true);
+}
+
 
 /* ================= Photos simulées de têtes (canvas, repris de l'accueil) ================= */
 function rngOf(a){ return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
@@ -838,7 +1238,22 @@ function renderBud(cv, o){
   ctx.save(); ctx.globalCompositeOperation='overlay'; ctx.globalAlpha=.07; ctx.fillStyle=ctx.createPattern(n,'repeat'); ctx.fillRect(0,0,W,H); ctx.restore();
 }
 
-/*@@BOOT@@*/
+/* ================= Minuteur vivant + rappel au passage de +45 min ================= */
+function tick(){
+  document.querySelectorAll('#screen [data-t="el"]').forEach(n=>n.textContent=mmss(S.elapsed));
+  document.querySelectorAll('#screen [data-t="left"]').forEach(n=>n.textContent=nextLabel());
+  const c = $('#screen .sb span'); if(c) c.textContent = clock();
+  if(S.live && !S.notified && S.elapsed >= 45*60 && S.filled.pic!=='done'){
+    S.notified = true;
+    if(['session','accueil'].includes(S.screen)) render(true);
+    if(S.screen!=='pic') toast('+45 min · c\u2019est l\u2019heure du pic', ['go','pic','Noter']);
+  } else if(S.elapsed % 60 === 0 && S.screen==='session' && !S.sheet) render(true);
+}
+setInterval(()=>{ S.elapsed++; tick(); }, 1000);
+addEventListener('resize', sizeBlock);
+addEventListener('hashchange', ()=>{ const k = decodeURIComponent(location.hash.slice(1)); if(k && k!==S.navKey) navTo(k); });
+(function(){ const k = decodeURIComponent(location.hash.slice(1)); navTo(k || 'accueil'); })();
+
 })();
 </script>
 </body>
