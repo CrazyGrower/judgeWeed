@@ -1,4 +1,4 @@
-<!doctype html><body style="margin:0;background:#cfe8d7"><div id="r"></div><script src="./lib/bud.js"></script><script>
-document.getElementById("r").innerHTML=[3,7,11].map(sd=>`<svg width="400" height="400" viewBox="-200 -200 400 400" style="background:#cfe8d7">${bud({seed:sd,id:"s"+sd,purple:sd===11})}</svg>`).join('')+
- `<br><svg width="60" height="60" viewBox="-200 -200 400 400" style="background:#cfe8d7;border-radius:13px">${bud({seed:7,id:'t'})}</svg>`;
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#cfe8d7;font-family:Avenir Next,sans-serif"><div id="r"></div><script src="./lib/bud.js"></script><script>
+document.getElementById("r").innerHTML=[3,7,11].map(sd=>`<svg width="400" height="400" viewBox="-200 -200 400 400">${budToon({seed:sd,id:"s"+sd,purple:sd===11})}</svg>`).join('')+
+ `<br>${[60,120].map(w=>`<svg width="${w}" height="${w}" viewBox="-200 -200 400 400" style="background:#cfe8d7;border-radius:${w/4.5}px;margin:8px">${budToon({seed:7,id:'t'+w})}</svg>`).join('')}`;
 </script>

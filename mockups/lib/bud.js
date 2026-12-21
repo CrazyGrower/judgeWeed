@@ -64,3 +64,45 @@ function bud({ seed = 7, id = 'b', purple = false } = {}) {
   }
   return out;
 }
+
+// Version cartoon : contour franc, aplats + lumière + ombre, peu de détails.
+function budToon({ seed = 7, id = 't', purple = false } = {}) {
+  let s = seed; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const C = purple ? { base: '#9c7cc8', light: '#c9b3e8', dark: '#6b4f99', tip: '#b8e08f' } : { base: '#8cc45f', light: '#c2e58f', dark: '#5f9a3f', tip: '#d9f0b0' };
+  const INK = '#1f3d29';
+  const L = [[2, -128, 40, 46], [-30, -80, 46, 46], [32, -74, 46, 46], [-44, -18, 52, 52], [42, -10, 52, 54], [-26, 48, 52, 50], [32, 54, 50, 48], [2, 96, 46, 38]]
+    .map(([x, y, rx, ry]) => [x + (rnd() - .5) * 6, y + (rnd() - .5) * 6, rx + (rnd() - .5) * 6, ry + (rnd() - .5) * 6]);
+  const blob = (cx, cy, rx, ry, k = 16) => {
+    const pts = []; for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 - Math.PI / 2, up = Math.max(0, -Math.sin(a)), r = (1 + (rnd() - .5) * .1) * (1 + .42 * Math.pow(up, 6)) * (1 - .12 * up); pts.push([cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]); }
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], f = (p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+    let d = 'M' + f(mid(pts[k - 1], pts[0])); for (let i = 0; i < k; i++) d += ' Q' + f(pts[i]) + ' ' + f(mid(pts[i], pts[(i + 1) % k])); return d + 'Z';
+  };
+  const leaf = (x, y, ang, len, w) => {
+    const pts = [[0, 0], [-w * .55, -len * .25], [-w * .35, -len * .3], [-w, -len * .5], [-w * .5, -len * .55], [-w * .6, -len * .75], [-w * .2, -len * .78], [0, -len],
+      [w * .2, -len * .78], [w * .6, -len * .75], [w * .5, -len * .55], [w, -len * .5], [w * .35, -len * .3], [w * .55, -len * .25]];
+    return `<g transform="translate(${x} ${y}) rotate(${ang})"><polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="#3d7a4a" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M0 -4 L0 ${-len * .85}" stroke="#7fb87f" stroke-width="4" stroke-linecap="round"/></g>`;
+  };
+  let o = `<path d="M0 112 C4 140 -2 160 4 180" stroke="${INK}" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M0 112 C4 140 -2 160 4 180" stroke="#3d7a4a" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  o += leaf(-52, 40, -60, 100, 30) + leaf(56, 24, 62, 96, 30) + leaf(-24, 104, -118, 74, 24) + leaf(28, 106, 118, 72, 24) + leaf(-26, -96, -30, 70, 20);
+  const ds = L.map(([x, y, rx, ry]) => blob(x, y, rx, ry));
+  ds.forEach(d => o += `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="14" stroke-linejoin="round"/>`); // contour général
+  L.forEach(([x, y, rx, ry], i) => {
+    const d = ds[i], cid = `${id}k${i}`;
+    o += `<clipPath id="${cid}"><path d="${d}"/></clipPath><path d="${d}" fill="${C.base}"/><g clip-path="url(#${cid})">
+      <ellipse cx="${x + rx * .35}" cy="${y + ry * .55}" rx="${rx * .95}" ry="${ry * .6}" fill="${C.dark}"/>
+      <ellipse cx="${x - rx * .3}" cy="${y - ry * .35}" rx="${rx * .45}" ry="${ry * .32}" fill="${C.light}"/>`;
+    for (let k = 0; k < 4; k++) { const cx = x + (rnd() - .5) * rx * 1.1, cy = y + (rnd() - .3) * ry, h = 12 + rnd() * 6;
+      o += `<path d="M${(cx - 7).toFixed(1)} ${(cy + h * .4).toFixed(1)} Q${cx.toFixed(1)} ${(cy - h).toFixed(1)} ${(cx + 7).toFixed(1)} ${(cy + h * .4).toFixed(1)}" fill="none" stroke="${C.tip}" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>`; }
+    for (let k = 0; k < 4; k++) o += `<circle cx="${(x + (rnd() - .5) * rx * 1.4).toFixed(1)}" cy="${(y + (rnd() - .5) * ry * 1.4).toFixed(1)}" r="${(2.5 + rnd() * 2).toFixed(1)}" fill="#fff"/>`;
+    o += `</g><path d="${d}" fill="none" stroke="${INK}" stroke-width="3.5" stroke-opacity=".75"/>`;
+  });
+  o += leaf(-66, -6, -80, 46, 16) + leaf(70, 20, 80, 46, 16) + leaf(-58, 70, -96, 42, 15) + leaf(62, 80, 98, 40, 15) + leaf(34, -112, 28, 44, 14);
+  for (let t = 0; t < 9; t++) {
+    const [x, y, rx, ry] = L[Math.floor(rnd() * L.length)];
+    const bx = x + (rnd() - .5) * rx, by = y + (rnd() - .5) * ry, dir = bx >= 0 ? 1 : -1, len = 22 + rnd() * 14;
+    const ex = bx + dir * len * .8, ey = by - len * .7;
+    const p = `M${bx.toFixed(1)} ${by.toFixed(1)} Q${(bx + dir * len * .6).toFixed(1)} ${(by + 4).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} q${dir * 8} -6 ${dir * 2} -13`;
+    o += `<path d="${p}" stroke="${INK}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="${p}" stroke="#f08a3c" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  }
+  return o;
+}
