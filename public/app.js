@@ -13,11 +13,20 @@ import session from './screens/session.js';
 import effect from './screens/effect.js';
 import verdict from './screens/verdict.js';
 import fiche from './screens/fiche.js';
+import blindPick from './screens/blind-pick.js';
+import blindCartons from './screens/blind-cartons.js';
+import blindShuffle from './screens/blind-shuffle.js';
+import blindPass, { blindSample } from './screens/blind-pass.js';
+import blindPreference from './screens/blind-preference.js';
+import blindReveal from './screens/blind-reveal.js';
+import blindCompare from './screens/blind-compare.js';
 
 const ROUTES = {
   accueil: home, contexte: context, aspect, nez: nose, bouche: mouth, session,
   montee: (app, id) => effect(app, 'rise', id), pic: (app, id) => effect(app, 'peak', id), fin: (app, id) => effect(app, 'end', id),
   verdict, fiche,
+  aveugle: blindPick, carton: blindCartons, melange: blindShuffle, passages: blindPass, echantillon: blindSample,
+  preference: blindPreference, reveler: blindReveal, confrontation: blindCompare,
 };
 
 const $ = (q) => document.querySelector(q);

@@ -343,3 +343,5 @@ textarea.field{resize:none;}
   box-shadow:0 6px 16px -10px rgba(0,0,0,.25);}
 .netbar svg{width:20px; height:20px; flex:none;}
 .netbar.show{display:flex;}
+/* une carte plus courte que sa voisine garde sa photo en haut (un <button> centre son contenu) */
+.car{align-items:flex-start;}
