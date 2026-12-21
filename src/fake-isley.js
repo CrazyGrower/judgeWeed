@@ -47,6 +47,11 @@ export function createFakeIsley(overrides = {}) {
     const form = init.body instanceof FormData ? init.body : null;
     state.calls.push({ method: init.method || 'GET', url: url.toString(), headers, form, body: form ? null : init.body });
     if (state.down) throw new TypeError('fetch failed');
+    if (url.pathname.startsWith('/uploads/')) {
+      const known = Object.values(state.images).flat().some((i) => i.url === url.pathname);
+      return known ? new Response(new Uint8Array([0xff, 0xd8, 0xff]), { status: 200, headers: { 'content-type': 'image/jpeg' } })
+        : new Response('not found', { status: 404 });
+    }
     if (!headers.authorization?.startsWith('Bearer ')) return fail(401, 'unauthorized');
     const path = url.pathname.replace(/^\/api\/v1/, '');
     const method = init.method || 'GET';

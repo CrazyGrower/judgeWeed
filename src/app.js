@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { IsleyError } from './isley.js';
-import { createHarvestService } from './harvests.js';
+import { createHarvestService, HEAD_PHOTO } from './harvests.js';
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -56,6 +56,40 @@ export function createApp({ db, isley, now = () => new Date(), publicUrl = '', i
   app.post('/api/samples/:id/steps/:step/skip', (req, res) =>
     res.json(sessions.skipStep(db, Number(req.params.id), req.params.step, now())));
   app.get('/api/samples/:id', (req, res) => res.json(sessions.getSample(db, Number(req.params.id))));
+
+  // Photo de la tête : envoyée à Isley, qui reste le seul endroit où vivent les photos.
+  app.post('/api/samples/:id/photo', express.raw({ type: 'image/*', limit: '20mb' }), wrap(async (req, res) => {
+    const id = Number(req.params.id);
+    const { sample } = sessions.getSample(db, id);
+    if (!sample.plant_id) throw new HttpError(409, 'not_revealed');
+    if (!Buffer.isBuffer(req.body) || !req.body.length) throw new HttpError(400, 'empty_image');
+    const img = await isley.uploadImage(sample.plant_id, req.body, req.get('content-type'), HEAD_PHOTO);
+    harvests.invalidate();
+    res.json(sessions.setPhoto(db, id, img.url.replace(/^\/uploads\//, '/isley-uploads/')));
+  }));
+  app.put('/api/samples/:id/photo', wrap(async (req, res) => {
+    const id = Number(req.params.id);
+    const { sample } = sessions.getSample(db, id);
+    if (!sample.plant_id) throw new HttpError(409, 'not_revealed');
+    const h = (await harvests.list()).find((x) => x.plant_id === sample.plant_id);
+    res.json(sessions.setPhoto(db, id, h ? h.photo_url : sample.photo_url));
+  }));
+
+  // Le téléphone ne parle jamais à Isley : ses photos passent par ici.
+  app.get(/^\/isley-uploads\/(.+)$/, wrap(async (req, res) => {
+    const rel = req.params[0];
+    if (rel.split('/').includes('..')) throw new HttpError(400, 'bad_path');
+    let r;
+    try {
+      r = await ctx.fetch(`${isleyBaseUrl.replace(/\/$/, '')}/uploads/${rel}`, { signal: AbortSignal.timeout(8000) });
+    } catch {
+      return res.status(503).end();
+    }
+    if (!r.ok) return res.status(r.status === 404 ? 404 : 502).end();
+    res.set('content-type', r.headers.get('content-type') || 'application/octet-stream');
+    res.set('cache-control', 'private, max-age=86400');
+    res.send(Buffer.from(await r.arrayBuffer()));
+  }));
 
   app.use(express.static(PUBLIC));
   app.use((err, req, res, next) => {

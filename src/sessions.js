@@ -120,3 +120,9 @@ export function getSample(db, id) {
   }
   return { sample, session: sessionRow(db, sample.session_id), answers };
 }
+
+export function setPhoto(db, id, photoUrl) {
+  sampleRow(db, id);
+  db.prepare('UPDATE samples SET photo_url = ? WHERE id = ?').run(photoUrl, id);
+  return sampleRow(db, id);
+}

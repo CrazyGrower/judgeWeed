@@ -568,10 +568,10 @@ function acts(main, skip){
     ${main?`<button class="btn p" ${A(main[0],main[1])} ${main[3]?'disabled':''}>${main[2]}${main[4]===false?'':ico('i-next')}</button>`:''}</div>`;
 }
 const h2 = (t, extra='') => `<h2 class="k">${t}${extra}</h2>`;
-const seg = (action, cur, opts, cls='') => `<div class="seg ${cls}">${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];
-  return `<button class="${v===cur?'on':''}" ${A(action,v)}>${l}</button>`;}).join('')}</div>`;
-const scale = (action, cur, ends) => `${seg(action, cur, [1,2,3,4,5], 'num')}${ends?`<div class="ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>`:''}`;
-const checks = (action, list, picked) => `<div class="cg">${list.map(x=>`<button class="c ${picked.includes(x)?'on':''}" ${A(action,x)}>${x}</button>`).join('')}</div>`;
+const seg = (action, cur, opts, cls='', pre='') => `<div class="seg ${cls}">${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];
+  return `<button class="${cur!==null&&cur!==undefined&&String(v)===String(cur)?'on':''}" ${A(action,pre+v)}>${l}</button>`;}).join('')}</div>`;
+const scale = (action, cur, ends, pre='') => `${seg(action, cur, [1,2,3,4,5], 'num', pre)}${ends?`<div class="ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>`:''}`;
+const checks = (action, list, picked, pre='') => `<div class="cg">${list.map(x=>`<button class="c ${(picked||[]).includes(x)?'on':''}" ${A(action,pre+x)}>${x}</button>`).join('')}</div>`;
 function slider(action, i, v){
   const [l,r] = SLIDERS[i];
   return `<div class="sl"><div class="lab"><span>${l}</span><span>${r}</span></div>
@@ -702,8 +702,9 @@ function paintPhotos(root){
   });
 }
 function sizeBlock(){
-  const b = $('#screen .blk'), e = $('#screen [data-blk-end]'); if(!b || !e) return;
-  b.style.height = (e.offsetTop + e.offsetHeight + (e.dataset.blkEnd==='mid' ? -e.offsetHeight/2 : 0))+'px';
+  const b = $('#screen .blk'), e = $('#screen [data-blk-end]'), sc = $('#scroll'); if(!b || !e || !sc) return;
+  const r = e.getBoundingClientRect(), top = sc.getBoundingClientRect().top - sc.scrollTop;
+  b.style.height = Math.round((e.dataset.blkEnd==='mid' ? (r.top + r.height/2) : r.bottom) - top)+'px';
 }
 function render(keep){
   const sc = $('#scroll'), y = keep && sc ? sc.scrollTop : 0;
