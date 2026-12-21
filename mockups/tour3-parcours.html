@@ -16,13 +16,13 @@ body{background:#ecebe7; color:#1f2321; font-family:-apple-system,"SF Pro Text",
 /* Panneau de démonstration (hors téléphone) */
 .demo{width:270px; flex:none; position:sticky; top:20px; font-size:15px; color:#3b4540;}
 .demo h1{font-size:21px; font-weight:650; color:#1f2321; letter-spacing:-.01em; line-height:1.2;}
-.demo .lead{font-size:14px; color:#6a746e; margin-top:6px;}
+.demo .lead{font-size:14px; color:#6a746e; margin:6px 0 0;}
 .demo h3{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:#8a948e; margin:18px 0 4px;}
 .demo .lst button, .demo .ctl button{display:flex; align-items:baseline; gap:8px; width:100%; min-height:34px; padding:6px 10px; border-radius:10px;
   font:inherit; font-size:15px; background:none; border:0; cursor:pointer; color:#3b4540; text-align:left;}
 .demo .lst button:hover, .demo .ctl button:hover{background:rgba(255,255,255,.55);}
 .demo .lst button.on{background:#fff; color:#1f2321; font-weight:600; box-shadow:0 0 0 1px #dcdcd6;}
-.demo .lst small{margin-left:auto; color:#9aa39d; font-size:12px; font-family:ui-monospace,Menlo,monospace; font-weight:400;}
+.demo .lst small{white-space:nowrap; margin-left:auto; color:#9aa39d; font-size:12px; font-family:ui-monospace,Menlo,monospace; font-weight:400;}
 .demo .ctl button{align-items:center;}
 .demo .ctl button i{width:30px; height:18px; border-radius:9px; background:#cfd3cd; position:relative; flex:none; transition:.15s;}
 .demo .ctl button i::after{content:''; position:absolute; left:2px; top:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:.15s;}
@@ -50,7 +50,7 @@ body{background:#ecebe7; color:#1f2321; font-family:-apple-system,"SF Pro Text",
   --sapin:#2d5a43; --mint:#cfe8d7; --amber:#e0a100; --wait:#8a5a12; --waitbg:#fbf3df; --pale:#eef6f0;
   position:relative; width:390px; height:844px; border-radius:48px; overflow:hidden; display:flex; flex-direction:column; isolation:isolate;
   background:var(--paper); color:var(--ink); font-family:"Avenir Next",-apple-system,"Segoe UI",Roboto,sans-serif; font-size:16px; line-height:1.4;}
-.screen button{font:inherit; color:inherit; background:none; border:0; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+:where(.screen) button{font:inherit; color:inherit; background:none; border:0; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent;}
 .screen button:disabled{cursor:default;}
 .screen input, .screen textarea{font:inherit;}
 .sb{position:absolute; left:0; right:0; top:0; height:46px; z-index:3; display:flex; align-items:center; justify-content:space-between; padding:6px 32px 0 36px; font-size:15px; font-weight:600; pointer-events:none;}
@@ -129,6 +129,7 @@ h2.k{position:relative; margin:26px 24px 12px;}
 .btn.p:disabled{background:#b9c6bd;}
 .btn.s{width:64px; flex:none; background:var(--mint); color:var(--sapin);}
 .btn.s.txt{width:auto; padding:0 20px;}
+.btn.s:disabled{opacity:.5;}
 
 /* ================= Écrans du parcours ================= */
 /* en-tête : posé sur un aplat menthe réduit */
@@ -163,6 +164,7 @@ h2.k{position:relative; margin:26px 24px 12px;}
 .seg button{min-height:46px; border-radius:12px; text-align:center!important; font-size:15px; font-weight:500; padding:0 4px; line-height:1.15;}
 .seg button.on{background:var(--sapin); color:#fff; font-weight:600;}
 .seg.num button{font-size:18px; font-weight:600;}
+.seg.g2{grid-auto-flow:row; grid-template-columns:1fr 1fr;}
 .ends{display:flex; justify-content:space-between; font-size:14px; color:var(--muted); margin:6px 6px 0;}
 .f2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
 .f2 h2.k{margin:22px 8px 10px;}
@@ -248,12 +250,13 @@ textarea.field{resize:none;}
 .sess .top{display:flex; gap:14px; align-items:flex-start; padding:0 8px;}
 .sess .th{width:92px; height:92px; border-radius:14px; overflow:hidden; flex:none; background:#22301f;}
 .sess .th canvas{width:100%; height:100%; display:block;}
+.th.draw{background:#eef1ea!important; display:grid; place-items:center;}
 .sess .n{font-size:21px; font-weight:600; line-height:1.2; margin-top:2px;}
 .sess .m{font-size:15px; color:var(--muted); margin-top:3px;}
 .bigt{display:flex; align-items:baseline; gap:12px; margin:18px 8px 0; flex-wrap:wrap;}
 .bigt .t{font-size:54px; font-weight:500; color:var(--sapin); line-height:1; letter-spacing:-.01em;}
 .bigt .l{font-size:15px; color:var(--sapin); font-weight:600;}
-.bigt .l small{display:block; font-weight:500; color:var(--muted);}
+.bigt .l small{display:block; font-weight:500; color:var(--muted); font-size:15px;}
 .remind{margin:0 16px 4px; border-radius:18px; padding:14px 16px; display:flex; align-items:center; gap:12px; font-size:16px; font-weight:600;}
 .remind svg{width:22px; height:22px; flex:none;}
 .remind.now{background:var(--sapin); color:#fff;}
@@ -338,7 +341,7 @@ textarea.field{resize:none;}
 .ini .pn b{white-space:normal;}
 .vs{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 16px;}
 .vs .col{background:#fff; border-radius:18px; box-shadow:0 0 0 1px var(--line); padding:14px 12px; position:relative; min-width:0;}
-.vs .col.pref{box-shadow:0 0 0 2px var(--sapin);}
+.vs .col.fav{box-shadow:0 0 0 2px var(--sapin);}
 .vs .L{width:38px; height:38px; border-radius:11px; background:var(--sapin); color:#fff; display:grid; place-items:center; font-size:20px; font-weight:700;}
 .vs .nm{font-size:16px; font-weight:600; line-height:1.25; margin-top:8px;}
 .vs .pb{position:absolute; right:10px; top:14px; font-size:13px; font-weight:600; color:var(--sapin); background:var(--mint); padding:3px 9px; border-radius:12px;}
@@ -416,9 +419,9 @@ const ASPECT = [
 const DEFAUTS = ['Graines','Moisissure','Odeur d\u2019herbe coupée'];
 const SLIDERS = [['Tête','Corps'],['Énergie','Sédation'],['Clarté','Brouillard']];
 const MOMENTS = {
-  montee:{l:'Effet · montée', k:'≈ 15 min après la bouche', n:6},
-  pic:{l:'Effet · pic', k:'≈ 45-60 min après la bouche', n:7},
-  fin:{l:'Effet · fin', k:'fin d\u2019effet ou demain matin', n:8}
+  montee:{l:'Effet · montée', k:'≈ 15 min après la bouche', n:5},
+  pic:{l:'Effet · pic', k:'≈ 45-60 min après la bouche', n:6},
+  fin:{l:'Effet · fin', k:'fin d\u2019effet ou demain matin', n:7}
 };
 
 /* ================= Données fictives ================= */
@@ -567,7 +570,7 @@ function head(kicker, title, o={}){
     <div class="k">${kicker}</div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</header>`;
 }
 function acts(main, skip){
-  return `<div class="acts">${skip?`<button class="btn s txt" ${A(skip[0],skip[1])}>${skip[2]||'Passer'}</button>`:''}
+  return `<div class="acts">${skip?`<button class="btn s txt" ${A(skip[0],skip[1])} ${skip[3]?'disabled':''}>${skip[2]||'Passer'}</button>`:''}
     ${main?`<button class="btn p" ${A(main[0],main[1])} ${main[3]?'disabled':''}>${main[2]}${main[4]===false?'':ico('i-next')}</button>`:''}</div>`;
 }
 const h2 = (t, extra='') => `<h2 class="k">${t}${extra}</h2>`;
@@ -606,7 +609,7 @@ SCREENS.accueil = () => {
   const h = H('lbb');
   const PIC_AT = 45*60, left = S.elapsed >= PIC_AT ? 'pic à noter maintenant' : 'pic dans '+Math.ceil((PIC_AT-S.elapsed)/60)+' min';
   const live = S.live ? `<button class="live" ${A('go','session')} data-blk-end>
-    <div class="top"><div class="th">${pic(cur(),92,92,true)}</div>
+    <div class="top"><div class="th ${photoKey(cur())?'':'draw'}">${pic(cur(),92,92,true)}</div>
       <div><div class="k">Session en cours</div><div class="n">${cur().name}</div><div class="m">Bouche à ${hhmm(S.mouthMin)}</div>
       <div class="tl"><span class="t tnum" data-t="el">${mmss(S.elapsed)}</span><span class="lft" data-t="left">${nextLabel()}</span></div></div></div>
   </button>` : '';
@@ -614,7 +617,7 @@ SCREENS.accueil = () => {
   const ranked = [...PAST].sort((a,b)=>b.note-a.note);
   return `${sbar()}<div class="scroll" id="scroll">
   ${blk(false)}
-  <div class="hd" ${S.live?'':'data-blk-end'}><div class="brand">judgeWeed</div></div>
+  <div class="hd" ${S.live?'':'data-blk-end style="padding-bottom:34px"'}><div class="brand">judgeWeed</div></div>
   ${live}
   ${h2('Dernières dégustations')}
   <div class="car">${PAST.map(p=>{const hv=H(p.h), st=isl(p.fiche); return `<button class="tile" ${A('fiche',p.fiche)}>
@@ -662,7 +665,7 @@ SCREENS.contexte = () => {
       <label>Noté par<input class="field" data-in="by" value="${esc(c.by)}" placeholder="moi (par défaut) ou un prénom"></label>
       <label>Date et heure <span style="color:var(--sapin)">· obligatoire, maintenant par défaut</span><input class="field" type="datetime-local" data-in="date" value="${c.date||'2026-12-29T20:28'}"></label>
     </div></details>
-  </div>${acts(['commencer',null,'Commencer',!c.harvest], ['commencer','skip'])}`;
+  </div>${acts(['commencer',null,'Commencer',!c.harvest], ['commencer','skip','Passer',!c.harvest])}`;
 };
 
 /* ---------- Aspect ---------- */
@@ -701,7 +704,7 @@ SCREENS.nez = () => {
       <button class="${p==='effrite'?'on':''}" ${A('pass','effrite')}>2 · Effrité${n('effrite')?`<small>· ${n('effrite')}</small>`:''}</button></div>
     ${h2('Familles','<span class="opt">plusieurs possibles</span>')}
     ${selector(key, AROMES)}
-    <p class="hint">Une famille sans précision suffit : « fruité, sans plus ».</p>
+    <p class="hint">Une famille sans précision suffit : «&nbsp;fruité, sans plus&nbsp;».</p>
     ${h2('Intensité')}
     <div class="sec">${scale('val', S.val['nez-int-'+p], ['discret','envahissant'], 'nez-int-'+p+'|')}</div>
   </div>${acts(p==='bocal' ? ['pass','effrite','Effrité'] : ['done','nez','Suivant · bouche'], ['skip','nez'])}`;
@@ -763,8 +766,8 @@ SCREENS.session = () => {
   return `${sbar()}<div class="scroll" id="scroll">
     ${blk()}<header class="ih sess" data-blk-end>
       <div class="ihr"><button class="back" ${A('back')} aria-label="Retour">${ico('i-back')}</button></div>
-      <div class="top" style="margin-top:6px"><div class="th">${pic(h,92,92,true)}</div>
-        <div><div class="k">Session en cours</div><div class="n">${h.name}</div><div class="m">${S.ctx.method||'Méthode non notée'} · bouche à ${hhmm(S.mouthMin)}</div></div></div>
+      <div class="top" style="margin-top:6px"><div class="th ${photoKey(h)?'':'draw'}">${pic(h,92,92,true)}</div>
+        <div><div class="k">Session en cours</div><div class="n">${h.name}</div><div class="m">${S.ctx.method?S.ctx.method+' · b':'B'}ouche à ${hhmm(S.mouthMin)}</div></div></div>
       <div class="bigt"><span class="t tnum" data-t="el">${mmss(S.elapsed)}</span><span class="l">depuis la bouche<small>${reste.length?'reste : '+reste.join(' · '):'tout est noté'}</small></span></div>
     </header>
     <div style="height:16px"></div>
@@ -787,7 +790,7 @@ SCREENS.verdict = () => {
     <div class="sec"><div class="card"><div class="bigstars">${[1,2,3,4,5].map(n=>`<button class="${n<=v.note?'on':''}" ${A('note',n)} aria-label="${n} sur 5"><svg viewBox="0 0 24 24"><path d="${STAR}"/></svg></button>`).join('')}</div>
       <div class="notev">${v.note?`<b>${v.note}</b> sur 5`:'touche une étoile'}</div></div></div>
     ${h2('Pour quand ?')}
-    <div class="sec">${seg('usage', v.usage, ['Journée',['Fonctionnel','Fonction&shy;nel'],'Soirée','Coucher'])}</div>
+    <div class="sec">${seg('usage', v.usage, ['Journée','Fonctionnel','Soirée','Coucher'], 'g2')}</div>
     ${h2('Je la recultiverais')}
     <div class="sec">${seg('again', v.again, ['Oui','Peut-être','Non'])}</div>
     ${h2('Un mot pour la résumer')}
@@ -816,14 +819,14 @@ function currentFiche(){
 const famList = fams => Object.entries(fams).map(([k,v])=>`<span class="tag"><b>${k}</b>${v.length?' · '+v.join(', '):' · sans plus'}</span>`).join('');
 const CHART_COL = ['#2d5a43','#e0a100','#9a7fb4'];
 function chart(effet){
-  const W=320, Hh=112, xs=[44,160,276], y=v=>12+(v-1)*(Hh-24)/4, ms=['montee','pic','fin'];
+  const W=320, Hh=134, xs=[44,160,276], y=v=>24+(v-1)*(Hh-48)/4, ms=['montee','pic','fin'];
   const lines = [0,1,2].map(i=>{ const pts = ms.map((m,j)=>effet[m][i]?[xs[j],y(effet[m][i])]:null).filter(Boolean);
     return `<polyline class="c" stroke="${CHART_COL[i]}" points="${pts.map(p=>p.join(',')).join(' ')}"/>`+pts.map(p=>`<circle class="c" stroke="${CHART_COL[i]}" cx="${p[0]}" cy="${p[1]}" r="4.5"/>`).join(''); }).join('');
   return `<svg class="chart" viewBox="0 0 ${W} ${Hh+24}" role="img" aria-label="Évolution des trois curseurs sur montée, pic et fin">
-    ${[1,2,3,4,5].map(v=>`<line class="grid" x1="30" x2="${W-14}" y1="${y(v)}" y2="${y(v)}"/>`).join('')}
-    <text x="2" y="${y(1)+4}">1</text><text x="2" y="${y(5)+4}">5</text>
-    ${lines}${['montée','pic','fin'].map((m,j)=>`<text x="${xs[j]}" y="${Hh+18}" text-anchor="middle">${m}</text>`).join('')}</svg>
-    <div class="lgd">${SLIDERS.map((s,i)=>`<span><i style="background:${CHART_COL[i]}"></i>${s[0]} → ${s[1]}</span>`).join('')}</div>`;
+    ${[1,2,3,4,5].map(v=>`<line class="grid" x1="16" x2="${W-14}" y1="${y(v)}" y2="${y(v)}"/>`).join('')}
+    <text x="16" y="13">tête · énergie · clarté</text><text x="16" y="${y(5)+20}">corps · sédation · brouillard</text>
+    ${lines}${['montée','pic','fin'].map((m,j)=>`<text x="${xs[j]}" y="${Hh+20}" text-anchor="middle" font-weight="600">${m}</text>`).join('')}</svg>
+    <div class="lgd">${SLIDERS.map((s,i)=>`<span><i style="background:${CHART_COL[i]}"></i>${s[0]} ↔ ${s[1]}</span>`).join('')}</div>`;
 }
 SCREENS.fiche = () => {
   const f = S.fiche==='current' ? currentFiche() : Object.assign({}, FICHES[S.fiche], {isley: S.isl[S.fiche] || FICHES[S.fiche].isley});
@@ -885,7 +888,7 @@ function cartonSvg(letter){
     ${[32,54,76,98].map(x=>`<line x1="${x}" y1="28" x2="${x}" y2="108" stroke="#b9c6bd" stroke-width="1.4" stroke-dasharray="4 3"/>`).join('')}
     <rect x="168" y="40" width="88" height="56" rx="9" fill="#cfe8d7" fill-opacity=".55" stroke="#2d5a43" stroke-width="1.6" stroke-dasharray="5 4"/>
     <text x="212" y="83" text-anchor="middle" font-size="36" fill="#4d5752" font-family="'Bradley Hand','Segoe Print','Comic Sans MS',cursive">${esc(letter)}</text>
-    <text x="54" y="130" text-anchor="middle" font-size="14" fill="#56655b">plis · côté bouche</text>
+    <text x="12" y="130" font-size="14" fill="#56655b">plis · côté bouche</text>
     <text x="212" y="130" text-anchor="middle" font-size="14" fill="#2d5a43" font-weight="600">ici · au crayon</text>
     <text x="212" y="149" text-anchor="middle" font-size="14" fill="#56655b">face intérieure</text></svg>`;
 }
@@ -955,7 +958,7 @@ SCREENS.confrontation = () => {
   const normal = { mwhs:{d:'28/12', note:4, asp:'compacte, givrée', nez:'Crémeux, Gaz'}, lbb:{d:'29/12', note:4, asp:'aérée, pistils orange', nez:'Agrumes, Végétal'},
     osmh2:{d:'14/12', note:3.5, asp:'aérée, queues de renard', nez:'Mangue, Encens'}, osmh1:null, pp1:{d:'29/11', note:3, asp:'compacte, violette', nez:'Raisin'} };
   const col = (L, idx, dn, db) => { const h = H(b.pick[idx]), n = normal[h.id], pref = b.pref===L;
-    return `<div class="col ${pref?'pref':''}"><div class="L">${L}</div>${pref?'<span class="pb">préférée</span>':''}
+    return `<div class="col ${pref?'fav':''}"><div class="L">${L}</div>${pref?'<span class="pb">préférée</span>':''}
       <div class="nm">${h.name}</div>
       <div class="h">En aveugle</div><div class="v"><span>Nez :</span> ${blindFam(L,'nez',dn)}</div><div class="v"><span>Bouche :</span> ${blindFam(L,'bouche',db)}</div>
       <div class="h">Session normale</div>${n?`<div class="v">${n.d} · ${stars(n.note,13)}</div><div class="v"><span>Aspect :</span> ${n.asp}</div><div class="v"><span>Nez :</span> ${n.nez}</div>`:'<div class="v"><span>pas encore dégustée</span></div>'}</div>`; };
