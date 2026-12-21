@@ -1,0 +1,71 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>judgeWeed — icônes (tour 2)</title>
+<style>
+body{margin:0;font-family:"Avenir Next",Avenir,system-ui,sans-serif;background:#f8f9f6;color:#1e2b23;padding:32px}
+h1{font-size:22px;margin:0 0 4px}p.s{margin:0 0 28px;color:#5b6b61}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;max-width:1000px}
+.opt{background:#fff;border:1px solid #e3e8e3;border-radius:22px;padding:22px;text-align:center}
+.opt h2{font-size:15px;margin:14px 0 4px}.opt small{color:#5b6b61;font-size:13px;line-height:1.4;display:block}
+.num{display:inline-block;background:#2d5a43;color:#fff;border-radius:99px;font-weight:700;font-size:13px;padding:2px 10px;margin-bottom:12px}
+.big svg{width:180px;height:180px;border-radius:40px;box-shadow:0 6px 18px rgba(30,43,35,.18)}
+.home{margin-top:18px;background:linear-gradient(160deg,#3c4a63,#1d2433);border-radius:18px;padding:16px 10px 10px;display:flex;justify-content:space-around}
+.app{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:11px;width:64px}
+.app svg,.app i{width:58px;height:58px;border-radius:13px;display:block}
+.app i{background:rgba(255,255,255,.22)}
+</style>
+<h1>Icône de judgeWeed — tour 2</h1><p class="s">Une tête de weed + l'idée de noter ou juger. En grand, puis à taille réelle sur un écran d'accueil d'iPhone.</p>
+<div class="grid" id="g"></div>
+<script>
+// Tête de weed, dessinée centrée sur (0,0), ~300 de haut ; s = échelle.
+function BUD(x,y,s=1){
+  const rows=[[0,-118,30,1],[-22,-86,30,1],[22,-86,30,1],[-40,-50,34,1],[0,-58,36,1],[40,-50,34,1],
+    [-56,-10,38,1],[-14,-16,40,1],[30,-12,40,1],[62,-6,34,1],[-50,34,40,1],[-6,30,42,1],[44,34,40,1],
+    [-28,74,38,1],[22,74,38,1],[0,104,30,1]];
+  const pal=['#86b86f','#76a862','#93c47b'];
+  let c='';
+  // feuilles de sucre derrière
+  c+=`<path fill="#2d5a43" d="M-30 40 C-110 10 -140 -30 -150 -60 C-100 -50 -60 -20 -36 10Z"/>`;
+  c+=`<path fill="#2d5a43" d="M30 30 C110 0 140 -40 148 -70 C100 -58 62 -28 36 0Z"/>`;
+  c+=`<path fill="#3f7556" d="M-20 90 C-80 110 -120 100 -140 84 C-96 72 -56 70 -20 76Z"/>`;
+  c+=`<path fill="#3f7556" d="M20 90 C80 112 118 104 138 90 C96 76 56 72 20 78Z"/>`;
+  // tige
+  c+=`<path d="M0 110 L0 160" stroke="#2d5a43" stroke-width="14" stroke-linecap="round"/>`;
+  rows.forEach(([cx,cy,r],i)=>{c+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${pal[i%3]}"/>`;
+    c+=`<circle cx="${cx-r*.3}" cy="${cy-r*.35}" r="${r*.32}" fill="#fff" opacity=".18"/>`});
+  // pistils
+  const pis=[[-40,-70,-62,-96],[30,-90,52,-118],[-60,-20,-92,-34],[56,-30,88,-46],[-40,20,-72,30],[60,30,92,24],[10,-130,0,-160],[-10,60,-30,92],[30,60,52,88]];
+  pis.forEach(([a,b,c2,d])=>{c+=`<path d="M${a} ${b} Q${(a+c2)/2+8} ${(b+d)/2-10} ${c2} ${d}" stroke="#e07a3a" stroke-width="7" fill="none" stroke-linecap="round"/>`});
+  // trichomes
+  [[-30,-40],[14,-70],[44,0],[-52,10],[0,40],[30,70],[-20,90],[-6,-100],[60,50],[-60,58]].forEach(([a,b])=>{c+=`<circle cx="${a}" cy="${b}" r="5" fill="#fff" opacity=".9"/>`});
+  return `<g transform="translate(${x} ${y}) scale(${s})">${c}</g>`;
+}
+function STARS(x,y,n,on,r,col='#e0a100',off='#d9ddd6'){let o='';for(let k=0;k<n;k++){let p='';const cx=x+k*r*2.3;for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,R=i%2?r*.45:r;p+=(i?'L':'M')+(cx+R*Math.cos(a)).toFixed(1)+' '+(y+R*Math.sin(a)).toFixed(1)}o+=`<path fill="${k<on?col:off}" d="${p}Z"/>`}return o}
+function GAVEL(x,y,s,rot){return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+ <rect x="-14" y="-10" width="28" height="210" rx="12" fill="#8a5a36"/>
+ <rect x="-90" y="-70" width="180" height="76" rx="20" fill="#6b4226"/>
+ <rect x="-102" y="-78" width="26" height="92" rx="10" fill="#e0a100"/><rect x="76" y="-78" width="26" height="92" rx="10" fill="#e0a100"/>
+ </g>`}
+const BG='<rect width="512" height="512" fill="#cfe8d7"/>';
+const O=[
+ ['Tête + marteau de juge','Le marteau s\'abat à côté de la tête : on rend son verdict.',
+  `${BG}<ellipse cx="300" cy="440" rx="120" ry="22" fill="#2d5a43" opacity=".18"/><rect x="200" y="412" width="200" height="34" rx="10" fill="#6b4226"/>${BUD(220,250,1.05)}${GAVEL(380,170,.85,40)}`],
+ ['Carnet + tête','Carnet à spirale ouvert : la tête dessinée sur la page, une note en étoiles dessous.',
+  `${BG}<rect x="96" y="70" width="320" height="380" rx="26" fill="#fff"/><rect x="96" y="70" width="320" height="380" rx="26" fill="none" stroke="#2d5a43" stroke-width="10"/>
+   ${[0,1,2,3,4,5].map(i=>`<rect x="${130+i*50}" y="48" width="14" height="48" rx="7" fill="#2d5a43"/>`).join('')}
+   ${BUD(256,230,.72)}${STARS(170,385,4,4,22)}`],
+ ['Planchette de dégustation','Une planchette à pince avec la fiche cochée, et la tête posée devant.',
+  `${BG}<rect x="80" y="64" width="290" height="380" rx="24" fill="#2d5a43"/><rect x="100" y="96" width="250" height="330" rx="12" fill="#fff"/><rect x="170" y="48" width="110" height="46" rx="14" fill="#e0a100"/>
+   ${[0,1,2,3].map(i=>`<rect x="124" y="${140+i*58}" width="28" height="28" rx="7" fill="${i<3?'#2d5a43':'#fff'}" stroke="#2d5a43" stroke-width="5"/>${i<3?`<path d="M130 ${154+i*58} l7 7 l12 -14" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`:''}<rect x="168" y="${148+i*58}" width="${[150,120,140,90][i]}" height="12" rx="6" fill="#cfd8d1"/>`).join('')}
+   ${BUD(360,330,.72)}`],
+ ['Tête + crayon','La tête et un crayon qui prend des notes : sobre, lisible petit.',
+  `${BG}${BUD(220,250,1.1)}<g transform="translate(372 270) rotate(30)"><rect x="-22" y="-150" width="44" height="230" rx="8" fill="#e0a100"/><rect x="-22" y="-150" width="44" height="34" rx="8" fill="#e8a6a6"/><rect x="-22" y="-120" width="44" height="12" fill="#c9c9c9"/><path d="M-22 80 L0 132 L22 80Z" fill="#f3dfb8"/><path d="M-8 114 L0 132 L8 114Z" fill="#1e2b23"/></g>`],
+ ['Tête au médaillon','La tête dans une rosette de concours, ruban ambre : « primée ».',
+  `${BG}<path d="M200 330 L160 470 L210 446 L236 490 L256 360Z" fill="#c98f00"/><path d="M312 330 L352 470 L302 446 L276 490 L256 360Z" fill="#e0a100"/>
+   <circle cx="256" cy="230" r="170" fill="#e0a100"/><circle cx="256" cy="230" r="146" fill="#fff"/>${BUD(256,222,.78)}`],
+ ['Marteau seul, tête en sceau','Fond sapin, marteau menthe, petite tête frappée sur le socle.',
+  `<rect width="512" height="512" fill="#2d5a43"/><rect x="120" y="398" width="272" height="44" rx="14" fill="#cfe8d7"/>${GAVEL(256,190,1,28).replace(/#8a5a36|#6b4226/g,'#cfe8d7')}${BUD(256,330,.36)}`],
+];
+const svg=b=>`<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+const blank='<div class="app"><i></i>&nbsp;</div>';
+document.getElementById('g').innerHTML=O.map(([t,d,b],i)=>`<div class="opt"><span class="num">${i+1}</span><div class="big">${svg(b)}</div><h2>${t}</h2><small>${d}</small>
+<div class="home">${blank}<div class="app">${svg(b)}judgeWeed</div>${blank}${blank}</div></div>`).join('');
+</script></html>
