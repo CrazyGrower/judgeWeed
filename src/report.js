@@ -13,24 +13,31 @@ function catalogOrder() {
   return order;
 }
 
-export function topAromas(answers, n = 3) {
+// Compte les arômes de plusieurs dégustations (nez au bocal, effrité, bouche).
+// Une famille cochée sans précision compte sous le nom de la famille.
+export function aromaCounts(answersList) {
   const order = catalogOrder();
   const counts = new Map();
   const add = (key) => counts.set(key, (counts.get(key) || 0) + 1);
-  for (const step of NOSE_AND_MOUTH) {
-    const a = answers[step];
-    if (!a) continue;
-    const items = a.items || [];
-    for (const it of items) if (order.has(`i:${it}`)) add(`i:${it}`);
-    for (const f of a.families || []) {
-      const precise = items.some((it) => order.get(`i:${it}`)?.family === f);
-      if (!precise && order.has(`f:${f}`)) add(`f:${f}`);
+  for (const answers of answersList) {
+    for (const step of NOSE_AND_MOUTH) {
+      const a = answers[step];
+      if (!a) continue;
+      const items = a.items || [];
+      for (const it of items) if (order.has(`i:${it}`)) add(`i:${it}`);
+      for (const f of a.families || []) {
+        const precise = items.some((it) => order.get(`i:${it}`)?.family === f);
+        if (!precise && order.has(`f:${f}`)) add(`f:${f}`);
+      }
     }
   }
   return [...counts.entries()]
     .sort((a, b) => b[1] - a[1] || order.get(a[0]).rank - order.get(b[0]).rank)
-    .slice(0, n)
-    .map(([k]) => order.get(k).label);
+    .map(([k, count]) => ({ label: order.get(k).label, count }));
+}
+
+export function topAromas(answers, n = 3) {
+  return aromaCounts([answers]).slice(0, n).map((a) => a.label);
 }
 
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
