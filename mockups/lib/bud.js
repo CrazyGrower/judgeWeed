@@ -1,5 +1,5 @@
 // Tête de weed vectorielle (nug), centrée en (0,0), ~ 340 de haut. Déterministe (graine).
-export function bud({ seed = 7, id = 'b', purple = false } = {}) {
+function bud({ seed = 7, id = 'b', purple = false } = {}) {
   let s = seed; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const P = purple ? ['#b9a3d6', '#7d5fa6', '#3d2a5a'] : ['#cde7a2', '#86b766', '#3a6837'];
   const defs = `<defs>
