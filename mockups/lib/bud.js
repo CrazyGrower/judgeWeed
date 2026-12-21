@@ -97,15 +97,28 @@ function budToon({ seed = 7, id = 't', purple = false } = {}) {
     o += `</g><path d="${d}" fill="none" stroke="${INK}" stroke-width="3.5" stroke-opacity=".75"/>`;
   });
   o += leaf(-66, -6, -80, 46, 16) + leaf(70, 20, 80, 46, 16) + leaf(-58, 70, -96, 42, 15) + leaf(62, 80, 98, 40, 15) + leaf(34, -112, 28, 44, 14);
-  // pistils : petites touffes fines qui sortent du sommet des grappes
-  L.forEach(([x, y, rx, ry], i) => {
-    if (i % 2 && rnd() < .5) return;
-    const bx = x + (rnd() - .5) * rx * .5, by = y - ry * (.55 + rnd() * .2);
-    for (let h = 0; h < 3; h++) {
-      const dir = h - 1 || (rnd() < .5 ? -.25 : .25), len = 18 + rnd() * 9, ex = bx + dir * (12 + rnd() * 8), ey = by - len;
-      const p = `M${bx.toFixed(1)} ${by.toFixed(1)} C${(bx - dir * 4).toFixed(1)} ${(by - len * .45).toFixed(1)} ${(ex - dir * 10).toFixed(1)} ${(ey + 2).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} c${(dir * 6).toFixed(1)} 0 ${(dir * 8).toFixed(1)} 6 ${(dir * 3).toFixed(1)} 9`;
-      o += `<path d="${p}" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${p}" stroke="#f5953f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // pistils, d'après les vraies têtes : nombreux, fins, rouille/ambre, recourbés et COUCHÉS
+  // sur la surface, répartis partout ; quelques brins dépassent de la silhouette.
+  const RUST = ['#d9822f', '#c9682a', '#e39a4c', '#b85a24'];
+  const curl = (x, y, ang, len, w, col) => {
+    const c = Math.cos(ang), sn = Math.sin(ang), P = (u, v) => `${(x + u * c - v * sn).toFixed(1)} ${(y + u * sn + v * c).toFixed(1)}`;
+    const d = `M${P(0, 0)} C${P(len * .3, -len * .35)} ${P(len * .6, len * .3)} ${P(len, 0)} S${P(len * 1.2, -len * .45)} ${P(len * .95, -len * .5)}`;
+    return `<path d="${d}" stroke="#6e3316" stroke-opacity=".35" stroke-width="${w + 1.6}" fill="none" stroke-linecap="round" transform="translate(.8 1.2)"/><path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+  };
+  L.forEach(([x, y, rx, ry]) => {
+    for (let k = 0; k < 3; k++) {
+      const px = x + (rnd() - .5) * rx * 1.3, py = y + (rnd() - .5) * ry * 1.2, ang = (rnd() - .5) * 2.4 + (px < x ? Math.PI : 0);
+      o += curl(px, py, ang, 10 + rnd() * 8, 1.9 + rnd() * 1, RUST[Math.floor(rnd() * 4)]);
     }
   });
+  // brins qui débordent sur les bords
+  L.forEach(([x, y, rx, ry], i) => {
+    if (i === L.length - 1) return;
+    [-1, 1].forEach(side => { if (rnd() < .45) return;
+      const px = x + side * rx * .92, py = y - ry * (.1 + rnd() * .3);
+      o += curl(px, py, side > 0 ? -.5 - rnd() * .6 : Math.PI + .5 + rnd() * .6, 14 + rnd() * 8, 2.4, RUST[Math.floor(rnd() * 4)]);
+    });
+  });
+  o += curl(L[0][0] - 4, L[0][1] - L[0][3] * .9, -1.9, 14, 2.4, RUST[0]) + curl(L[0][0] + 4, L[0][1] - L[0][3] * .9, -1.2, 13, 2.4, RUST[2]);
   return o;
 }
