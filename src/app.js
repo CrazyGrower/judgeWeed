@@ -6,10 +6,10 @@ import { createHarvestService } from './harvests.js';
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
-// Erreur de saisie côté client : 4xx avec un code lisible par le front.
-export class HttpError extends Error {
-  constructor(status, code, extra = {}) { super(code); this.status = status; this.code = code; this.extra = extra; }
-}
+import { HttpError } from './errors.js';
+import * as sessions from './sessions.js';
+
+export { HttpError };
 
 export const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -22,6 +22,28 @@ export function createApp({ db, isley, now = () => new Date(), publicUrl = '', i
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
   app.get('/api/harvests', wrap(async (req, res) => res.json(await harvests.list())));
+
+  app.post('/api/sessions', wrap(async (req, res) => {
+    const { mode = 'normal', plant_ids = [], context = {}, close_previous = false } = req.body || {};
+    const all = await harvests.list();
+    const plants = plant_ids.map((id) => {
+      const h = all.find((x) => x.plant_id === Number(id));
+      if (!h) throw new HttpError(400, 'unknown_plant', { plant_id: id });
+      return h;
+    });
+    res.status(201).json(sessions.createSession(db, { mode, plants, context, closePrevious: close_previous }, now()));
+  }));
+  app.get('/api/sessions/active', (req, res) => {
+    const active = sessions.getActiveSession(db, now());
+    if (!active) return res.status(204).end();
+    res.json(active);
+  });
+  app.patch('/api/sessions/:id', (req, res) => res.json(sessions.updateSession(db, Number(req.params.id), req.body || {}, now())));
+  app.put('/api/samples/:id/steps/:step', (req, res) =>
+    res.json(sessions.saveStep(db, Number(req.params.id), req.params.step, req.body || {}, now())));
+  app.post('/api/samples/:id/steps/:step/skip', (req, res) =>
+    res.json(sessions.skipStep(db, Number(req.params.id), req.params.step, now())));
+  app.get('/api/samples/:id', (req, res) => res.json(sessions.getSample(db, Number(req.params.id))));
 
   app.use(express.static(PUBLIC));
   app.use((err, req, res, next) => {
