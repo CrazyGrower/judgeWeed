@@ -12,12 +12,15 @@ function setStatus(db, id, status, error = null, reportId = undefined, now = new
     .run(status, error, now.toISOString(), id);
 }
 
+// Isley injoignable ou momentanément indisponible : on réessaiera.
+const transient = (e) => e.status === 0 || e.status === 408 || e.status === 429 || e.status >= 500;
+
 async function doSync({ db, isley, publicUrl, now }, id) {
   const data = getSample(db, id);
-  const criteria = data.answers.peak ? await isley.listCriteria() : [];
-  const body = buildReport(data, criteria, publicUrl);
-  if (!body) return data.sample.isley_status;
   try {
+    const criteria = data.answers.peak ? await isley.listCriteria() : [];
+    const body = buildReport(data, criteria, publicUrl);
+    if (!body) return data.sample.isley_status;
     if (data.sample.isley_report_id) {
       await isley.updateReport(data.sample.isley_report_id, body);
       setStatus(db, id, 'sent', null, undefined, now());
@@ -27,7 +30,8 @@ async function doSync({ db, isley, publicUrl, now }, id) {
     }
     return 'sent';
   } catch (e) {
-    if (e.status === 0) { setStatus(db, id, 'pending', e.message, undefined, now()); return 'pending'; }
+    if (e.status === undefined) throw e;
+    if (transient(e)) { setStatus(db, id, 'pending', `${e.code} : ${e.message}`, undefined, now()); return 'pending'; }
     setStatus(db, id, 'error', `${e.code} : ${e.message}`, undefined, now());
     return 'error';
   }
@@ -39,10 +43,8 @@ export function syncSample(ctx, id) {
   let perSample = chains.get(ctx);
   if (!perSample) chains.set(ctx, (perSample = new Map()));
   const prev = perSample.get(id) || Promise.resolve();
-  const next = prev.then(() => doSync(ctx, id)).catch((e) => {
-    if (e.status === 0) { setStatus(ctx.db, id, 'pending', e.message, undefined, ctx.now()); return 'pending'; }
-    throw e;
-  });
+  // Un échec précédent ne doit jamais bloquer la synchro suivante.
+  const next = prev.catch(() => {}).then(() => doSync(ctx, id));
   perSample.set(id, next);
   return next;
 }
@@ -56,7 +58,8 @@ export function syncInBackground(ctx, id) {
 export function shouldSync(sample, step, data) {
   if (!SYNC_STEPS.includes(step)) return false;
   if (sample.isley_report_id) return true;
-  return step === 'verdict' && data.rating !== undefined;
+  // Le report n'est créé qu'à la validation du verdict, pas au premier toucher d'étoile.
+  return step === 'verdict' && data.validated === true;
 }
 
 export async function retryPending(ctx) {

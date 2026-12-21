@@ -88,7 +88,8 @@ export function createApp({ db, isley, now = () => new Date(), publicUrl = '', i
   // Le téléphone ne parle jamais à Isley : ses photos passent par ici.
   app.get(/^\/isley-uploads\/(.+)$/, wrap(async (req, res) => {
     const rel = req.params[0];
-    if (rel.split('/').includes('..')) throw new HttpError(400, 'bad_path');
+    // Uniquement des chemins de fichier simples : ni `..`, ni `\`, ni `?`, ni `%`.
+    if (!/^[A-Za-z0-9._\/-]+$/.test(rel) || rel.split('/').includes('..')) throw new HttpError(400, 'bad_path');
     let r;
     try {
       r = await ctx.fetch(`${isleyBaseUrl.replace(/\/$/, '')}/uploads/${rel}`, { signal: AbortSignal.timeout(8000) });
@@ -96,7 +97,11 @@ export function createApp({ db, isley, now = () => new Date(), publicUrl = '', i
       return res.status(503).end();
     }
     if (!r.ok) return res.status(r.status === 404 ? 404 : 502).end();
-    res.set('content-type', r.headers.get('content-type') || 'application/octet-stream');
+    const type = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    // Jamais de SVG ni de HTML servi sous l'origine de judgeWeed.
+    if (!/^image\/(jpeg|png|webp|gif|heic|heif|avif)$/.test(type)) return res.status(415).end();
+    res.set('content-type', type);
+    res.set('x-content-type-options', 'nosniff');
     res.set('cache-control', 'private, max-age=86400');
     res.send(Buffer.from(await r.arrayBuffer()));
   }));

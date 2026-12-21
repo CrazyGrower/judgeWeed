@@ -50,7 +50,7 @@ test('aucun envoi à Isley en aveugle, même avec une note', async () => {
   const { app, fake } = makeApp();
   const { session, samples } = (await blind(app)).body;
   await request(app).post(`/api/sessions/${session.id}/reveal`).send({ A: 1 });
-  await request(app).put(`/api/samples/${samples[0].id}/steps/verdict`).send({ rating: 5 });
+  await request(app).put(`/api/samples/${samples[0].id}/steps/verdict`).send({ validated: true, rating: 5 });
   await settle(app);
   assert.equal(fake.state.reports.length, 0);
 });

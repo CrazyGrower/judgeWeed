@@ -65,7 +65,7 @@ const parisDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/P
 
 export function buildReport({ sample, session, answers }, criteria, publicUrl) {
   const rating = answers.verdict?.rating;
-  if (session.mode !== 'normal' || session.rated_by !== 'moi' || !valid(rating)) return null;
+  if (session.mode !== 'normal' || session.rated_by !== 'moi' || !valid(rating) || answers.verdict.validated !== true) return null;
   const method = getCatalog().methods.find((m) => m.id === session.method);
   const parts = [];
   if (answers.verdict.word) parts.push(answers.verdict.word);

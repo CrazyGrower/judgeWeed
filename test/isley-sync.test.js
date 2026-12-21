@@ -11,7 +11,7 @@ test('le verdict noté crée le report une fois, avec la clé d\'idempotence', a
   const { app, fake } = makeApp();
   const id = await startNormal(request, app);
   await put(app, id, 'peak', { tete_corps: 2, clarte_brouillard: 2, puissance: 3 });
-  await put(app, id, 'verdict', { rating: 4, word: 'Top' });
+  await put(app, id, 'verdict', { validated: true, rating: 4, word: 'Top' });
   await settle(app);
   assert.equal(fake.state.reports.length, 1);
   const post = fake.state.calls.find((c) => c.method === 'POST' && c.url.endsWith('/smoke-reports'));
@@ -24,7 +24,7 @@ test('le verdict noté crée le report une fois, avec la clé d\'idempotence', a
 test('la fin notée le lendemain met à jour le même report', async () => {
   const { app, fake } = makeApp();
   const id = await startNormal(request, app);
-  await put(app, id, 'verdict', { rating: 3 });
+  await put(app, id, 'verdict', { validated: true, rating: 3 });
   await settle(app);
   await put(app, id, 'peak', { puissance: 5 });
   await put(app, id, 'end', { duration_h: 3 });
@@ -39,7 +39,7 @@ test('Isley en panne au verdict : enregistré, en attente, puis envoyé à la re
   const { app, fake, db } = makeApp();
   const id = await startNormal(request, app);
   fake.state.down = true;
-  const r = await put(app, id, 'verdict', { rating: 5 });
+  const r = await put(app, id, 'verdict', { validated: true, rating: 5 });
   assert.equal(r.status, 200);
   await settle(app);
   assert.equal((await status(app, id)).isley_status, 'pending');
@@ -53,7 +53,7 @@ test('bouton Réessayer : POST /api/samples/:id/isley-retry', async () => {
   const { app, fake } = makeApp();
   const id = await startNormal(request, app);
   fake.state.down = true;
-  await put(app, id, 'verdict', { rating: 2 });
+  await put(app, id, 'verdict', { validated: true, rating: 2 });
   await settle(app);
   fake.state.down = false;
   const r = await request(app).post(`/api/samples/${id}/isley-retry`);
@@ -64,7 +64,7 @@ test('Isley refuse (409) : état error avec le message', async () => {
   const { app, fake } = makeApp();
   const id = await startNormal(request, app);
   fake.state.plants = fake.state.plants.filter((p) => p.id !== 1);
-  await put(app, id, 'verdict', { rating: 4 });
+  await put(app, id, 'verdict', { validated: true, rating: 4 });
   await settle(app);
   const s = await status(app, id);
   assert.equal(s.isley_status, 'error');
@@ -74,7 +74,7 @@ test('Isley refuse (409) : état error avec le message', async () => {
 test('avis d\'une autre personne : rien n\'est envoyé', async () => {
   const { app, fake } = makeApp();
   const id = await startNormal(request, app, 1, { method: 'joint', rated_by: 'Léo' });
-  await put(app, id, 'verdict', { rating: 5 });
+  await put(app, id, 'verdict', { validated: true, rating: 5 });
   await settle(app);
   assert.equal(fake.state.reports.length, 0);
   assert.equal((await status(app, id)).isley_status, 'none');

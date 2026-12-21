@@ -59,7 +59,7 @@ test('l\'accueil rejoue les envois en attente', async () => {
   const { app, fake } = makeApp();
   const id = await startNormal(request, app, 1);
   fake.state.down = true;
-  await request(app).put(`/api/samples/${id}/steps/verdict`).send({ rating: 4 });
+  await request(app).put(`/api/samples/${id}/steps/verdict`).send({ validated: true, rating: 4 });
   await settle(app);
   assert.equal((await request(app).get(`/api/samples/${id}`)).body.sample.isley_status, 'pending');
   fake.state.down = false;

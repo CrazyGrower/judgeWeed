@@ -49,9 +49,11 @@ export function createFakeIsley(overrides = {}) {
     if (state.down) throw new TypeError('fetch failed');
     if (url.pathname.startsWith('/uploads/')) {
       const known = Object.values(state.images).flat().some((i) => i.url === url.pathname);
-      return known ? new Response(new Uint8Array([0xff, 0xd8, 0xff]), { status: 200, headers: { 'content-type': 'image/jpeg' } })
+      return known ? new Response(new Uint8Array([0xff, 0xd8, 0xff]), { status: 200, headers: { 'content-type': state.uploadType || 'image/jpeg' } })
         : new Response('not found', { status: 404 });
     }
+    const planned = (state.failures || []).findIndex((f) => url.pathname.includes(f.path) && (!f.method || f.method === (init.method || 'GET')));
+    if (planned >= 0) return fail(state.failures.splice(planned, 1)[0].status, 'boom');
     if (!headers.authorization?.startsWith('Bearer ')) return fail(401, 'unauthorized');
     const path = url.pathname.replace(/^\/api\/v1/, '');
     const method = init.method || 'GET';

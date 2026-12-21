@@ -39,7 +39,7 @@ export default async function verdict(app, id) {
       rating: (n) => set('rating', same(st.rating, Number(n))),
       usage: (u) => set('usage', toggleIn(st.usage, u)),
       regrow: (r) => set('regrow', same(st.regrow, r)),
-      send: async () => { saveText.flush(); await settled(); app.go(`#fiche/${sid}`); },
+      send: async () => { saveText.flush(); save(sid, 'verdict', { validated: true }); await settled(); app.go(`#fiche/${sid}`); },
     },
     inputs: {
       word: (val) => { st.word = val; saveText('word', val); },

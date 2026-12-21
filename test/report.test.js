@@ -22,7 +22,7 @@ test('topAromas compte les précisions du nez et de la bouche, une famille seule
 test('les curseurs du pic sont reportés sur les critères Isley (sens inversé pour énergie et clarté)', () => {
   const body = buildReport(base({
     peak: { tete_corps: 2, clarte_brouillard: 1, puissance: 4 },
-    verdict: { rating: 4, word: 'Givré, crémeux' },
+    verdict: { rating: 4, word: 'Givré, crémeux', validated: true },
     nose_jar: { families: ['fruite'], items: ['agrumes'] },
   }), criteria, 'https://jw.test');
   assert.deepEqual(body.scores, [{ criterion_id: 6, value: 4 }, { criterion_id: 7, value: 5 }, { criterion_id: 4, value: 4 }]);
@@ -34,13 +34,13 @@ test('les curseurs du pic sont reportés sur les critères Isley (sens inversé 
 
 test('sans pic, pas de scores ; critère archivé ignoré', () => {
   const c = criteria.map((x) => (x.id === 4 ? { ...x, active: false } : x));
-  assert.equal(buildReport(base({ verdict: { rating: 3 } }), c, '').scores, undefined);
-  const b = buildReport(base({ verdict: { rating: 3 }, peak: { puissance: 5, tete_corps: 1 } }), c, '');
+  assert.equal(buildReport(base({ verdict: { rating: 3, validated: true } }), c, '').scores, undefined);
+  const b = buildReport(base({ verdict: { rating: 3, validated: true }, peak: { puissance: 5, tete_corps: 1 } }), c, '');
   assert.deepEqual(b.scores, [{ criterion_id: 6, value: 5 }]);
 });
 
 test('pas de report pour l\'aveugle, l\'avis d\'un autre, ou sans note', () => {
-  assert.equal(buildReport(base({ verdict: { rating: 4 } }, { mode: 'blind' }), criteria, ''), null);
-  assert.equal(buildReport(base({ verdict: { rating: 4 } }, { rated_by: 'Léo' }), criteria, ''), null);
+  assert.equal(buildReport(base({ verdict: { rating: 4, validated: true } }, { mode: 'blind' }), criteria, ''), null);
+  assert.equal(buildReport(base({ verdict: { rating: 4, validated: true } }, { rated_by: 'Léo' }), criteria, ''), null);
   assert.equal(buildReport(base({ verdict: { word: 'bof' } }), criteria, ''), null);
 });
