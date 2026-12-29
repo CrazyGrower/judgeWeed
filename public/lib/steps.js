@@ -11,6 +11,22 @@ export function filled(data) {
   return Object.entries(data).some(([k, v]) => !k.startsWith('passage_') && k !== 'photo' && hasValue(v));
 }
 
+// Plus rien à attendre : le verdict est validé et la fin d'effet notée. Le serveur
+// ferme alors la session ; l'écran de la fin s'en sert pour savoir où revenir.
+export const isComplete = (answers) => answers?.verdict?.validated === true && filled(answers.end);
+
+// Ce qui manque encore, pour prévenir avant « Terminer la session ».
+// Une note sans « Valider » compte comme manquante : rien n'est parti dans Isley.
+export function leftToDo(answers) {
+  const a = answers || {};
+  return [
+    ['aspect', filled(a.aspect) || a.aspect?.photo === 'new'],
+    ['nez', filled(a.nose_jar) || filled(a.nose_crumbled)],
+    ['bouche', filled(a.mouth)], ['montée', filled(a.rise)], ['pic', filled(a.peak)], ['fin', filled(a.end)],
+    ['verdict', a.verdict?.validated === true],
+  ].filter(([, done]) => !done).map(([k]) => k);
+}
+
 const EFFECTS = [
   { k: 'rise', short: 'Montée', route: 'montee', cta: 'Noter la montée' },
   { k: 'peak', short: 'Pic', route: 'pic', cta: 'Noter le pic' },

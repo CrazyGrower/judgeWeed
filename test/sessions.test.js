@@ -89,3 +89,40 @@ test('PATCH session : corrige le contexte et peut clore', async () => {
   await request(app).patch(`/api/sessions/${sid}`).send({ closed: true }).expect(200);
   assert.equal((await request(app).get('/api/sessions/active')).status, 204);
 });
+
+const step = (app, id, name, data) => request(app).put(`/api/samples/${id}/steps/${name}`).send(data).expect(200);
+const activeStatus = async (app) => (await request(app).get('/api/sessions/active')).status;
+
+test('fin notée puis verdict validé → la session se ferme', async () => {
+  const { app } = makeApp();
+  const id = (await start(app)).body.samples[0].id;
+  await step(app, id, 'end', { puissance: 3 });
+  await step(app, id, 'verdict', { rating: 4 });
+  assert.equal(await activeStatus(app), 200, 'une étoile touchée ne ferme pas');
+  await step(app, id, 'verdict', { validated: true });
+  assert.equal(await activeStatus(app), 204);
+});
+
+test('verdict validé avant la fin : la session attend la fin, puis se ferme', async () => {
+  const { app } = makeApp();
+  const id = (await start(app)).body.samples[0].id;
+  await step(app, id, 'verdict', { rating: 4, validated: true });
+  assert.equal(await activeStatus(app), 200);
+  await request(app).post(`/api/samples/${id}/steps/end/skip`).expect(200);
+  assert.equal(await activeStatus(app), 200, 'passer la fin la laisse ouverte');
+  await step(app, id, 'end', { puissance: 3 });
+  assert.equal(await activeStatus(app), 204);
+});
+
+test('corriger une dégustation terminée ne change pas son heure de clôture', async () => {
+  const { app, clock } = makeApp();
+  const id = (await start(app)).body.samples[0].id;
+  await step(app, id, 'end', { puissance: 3 });
+  await step(app, id, 'verdict', { rating: 4, validated: true });
+  const closed = (await request(app).get(`/api/samples/${id}`)).body.session.closed_at;
+  assert.ok(closed);
+  clock.now = new Date(clock.now.getTime() + 3600000);
+  await step(app, id, 'end', { puissance: 5 });
+  await step(app, id, 'verdict', { word: 'Top' });
+  assert.equal((await request(app).get(`/api/samples/${id}`)).body.session.closed_at, closed);
+});

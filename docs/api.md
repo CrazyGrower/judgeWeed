@@ -49,5 +49,9 @@ isley_status ('none'|'pending'|'sent'|'error'), isley_error`.
 | `rise`, `peak`, `end` | `tete_corps`, `energie_sedation`, `clarte_brouillard` (1 = gauche : tête / énergie / clarté ; 5 = droite), `puissance: 1-5`, `families`, `items` (ressentis) ; `rise.onset` ; `end.duration_h`, `end.comedown` |
 | `verdict` | `rating: 1-5`, `usage: [libellés]`, `regrow`, `word`, `text` — avec `rating`, déclenche l'envoi à Isley |
 
+**Fin de session** (mode normal) : elle se ferme (`closed_at`) dès que le verdict est validé (`validated: true`) **et** que
+`end` porte une réponse, dans n'importe quel ordre ; sinon par `PATCH closed:true` (bouton « Terminer la session ») ou
+au bout de 24 h. Une session fermée reste modifiable étape par étape.
+
 Le smoke report est envoyé/mis à jour par le serveur ; le front n'affiche que `sample.isley_status`.
 Fenêtres de temps : `public/lib/timeline.js` (`momentState`, `elapsedMinutes`). Sélecteur : `public/lib/picker.js`.

@@ -86,6 +86,8 @@ Chaque moment d'effet a une fenêtre **〔proposition〕** :
   **〔proposition〕**
 - **Le lendemain** : l'accueil montre la session en haut, avec « fin à noter ». La session reste ouverte **24 h**,
   puis se clôt d'elle-même. Les étapes non remplies sont alors « passées », et la fiche reste valide. **〔proposition〕**
+- **Fin de session** (29/12, après la première vraie dégustation) : verdict validé + fin notée ferment la session
+  aussitôt ; « Terminer la session » la ferme à tout moment. Les 24 h ne sont plus que le filet.
 - **Une seule session active à la fois.** En démarrer une autre propose d'abord de clore la première. **〔proposition〕**
 - **Réseau perdu** (pas de mode hors ligne, c'est une décision) : un bandeau discret dit « pas enregistré, reconnecte-toi
   au Wi-Fi ou au VPN ». La réponse en cours est gardée dans la page et renvoyée dès que la connexion revient. Ce n'est

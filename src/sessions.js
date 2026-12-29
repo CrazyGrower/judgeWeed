@@ -1,4 +1,5 @@
 import { HttpError } from './errors.js';
+import { isComplete } from '../public/lib/steps.js';
 
 export const STEPS = ['aspect', 'nose_jar', 'nose_crumbled', 'mouth', 'rise', 'peak', 'end', 'verdict', 'raw_nose'];
 const CONTEXT = ['method', 'vape_temp', 'dose', 'days_off', 'company', 'rated_by'];
@@ -152,6 +153,13 @@ function writeAnswer(db, sampleId, step, data, now) {
     .run(sampleId, step, JSON.stringify(data), iso(now));
 }
 
+// Verdict validé et fin notée, dans n'importe quel ordre : la dégustation est finie.
+function closeIfComplete(db, sample, now) {
+  const answers = { verdict: readAnswer(db, sample.id, 'verdict'), end: readAnswer(db, sample.id, 'end') };
+  if (!isComplete(answers)) return;
+  db.prepare("UPDATE sessions SET closed_at = ? WHERE id = ? AND closed_at IS NULL AND mode = 'normal'").run(iso(now), sample.session_id);
+}
+
 export function saveStep(db, sampleId, step, partial, now) {
   if (!STEPS.includes(step)) throw new HttpError(400, 'unknown_step', { step });
   const sample = sampleRow(db, sampleId);
@@ -159,6 +167,7 @@ export function saveStep(db, sampleId, step, partial, now) {
   delete data.skipped;
   writeAnswer(db, sampleId, step, data, now);
   if (step === 'mouth') startTimer(db, sample, now);
+  if (step === 'end' || step === 'verdict') closeIfComplete(db, sample, now);
   return { step, data };
 }
 
